@@ -14,7 +14,7 @@
             --accent-color: #2563eb;
             --accent-hover: #1d4ed8;
             --accent-soft: rgba(37, 99, 235, 0.09);
-            --item-active: rgba(37, 99, 235, 0.11);
+            --item-active: #e5edfc;
             --text-primary: #181a1f;
             --text-secondary: #64748b;
             --text-muted: #94a3b8;
@@ -789,6 +789,10 @@
                     <span>文本全局替换</span>
                     <input type="checkbox" id="globalReplaceSwitch" onchange="saveConfig()">
                 </div>
+				<div class="stat-item">
+                    <span>文本替换正则</span>
+                    <input type="checkbox" id="regexReplaceSwitch" onchange="saveConfig()">
+                </div>
                 <div class="stat-item">
                     <span>文本临时修改</span>
                     <input type="checkbox" id="tempEditSwitch" onchange="saveConfig()" title="开启后修改不保存，切换文本即还原">
@@ -1031,7 +1035,11 @@
         const db = Math.max(0, Math.round(accRgb.b * 0.85));
         root.setProperty('--accent-hover', `rgb(${dr}, ${dg}, ${db})`);
         root.setProperty('--accent-soft', `rgba(${accRgb.r}, ${accRgb.g}, ${accRgb.b}, 0.09)`);
-        root.setProperty('--item-active', `rgba(${accRgb.r}, ${accRgb.g}, ${accRgb.b}, 0.12)`);
+        const sideRgb = hexToRgb(t.bgSide) || { r: 246, g: 247, b: 249 };
+        const actR = Math.round(accRgb.r * 0.12 + sideRgb.r * 0.88);
+        const actG = Math.round(accRgb.g * 0.12 + sideRgb.g * 0.88);
+        const actB = Math.round(accRgb.b * 0.12 + sideRgb.b * 0.88);
+        root.setProperty('--item-active', `rgb(${actR}, ${actG}, ${actB})`);
 
         root.setProperty('--bg-main', t.bgMain);
         root.setProperty('--bg-side', t.bgSide);
@@ -1182,6 +1190,7 @@
             dragSortEnabled: true,
             globalFind: false,
             globalReplace: false,
+			regexReplace: false,
             tempEdit: false,
             autoScrollTop: false,
             quickNav: false,
@@ -1346,6 +1355,7 @@
         projectData.config.deleteConfirmEnabled = document.getElementById('confirmSwitch').checked;
         projectData.config.autoCloseToolbox = document.getElementById('autoCloseToolboxSwitch').checked;
         projectData.config.globalFind = document.getElementById('globalFindSwitch').checked;
+		projectData.config.regexReplace = document.getElementById('regexReplaceSwitch').checked;
         projectData.config.globalReplace = document.getElementById('globalReplaceSwitch').checked;
         projectData.config.dragSortEnabled = document.getElementById('dragSortSwitch').checked;
         projectData.config.tempEdit = document.getElementById('tempEditSwitch').checked;
@@ -1363,6 +1373,7 @@
         document.getElementById('autoCloseToolboxSwitch').checked = projectData.config.autoCloseToolbox || false;
         document.getElementById('dragSortSwitch').checked = projectData.config.dragSortEnabled !== false;
         document.getElementById('globalFindSwitch').checked = projectData.config.globalFind;
+		document.getElementById('regexReplaceSwitch').checked = !!projectData.config.regexReplace;
         document.getElementById('globalReplaceSwitch').checked = projectData.config.globalReplace;
         document.getElementById('tempEditSwitch').checked = projectData.config.tempEdit;
         document.getElementById('autoScrollTopSwitch').checked = projectData.config.autoScrollTop;
@@ -1576,11 +1587,18 @@
     }
 
     function refreshEditorContent() {
-        if (!currentNode || currentNode.type !== 'item') return;
+        if (!currentNode) return;
         const el = document.getElementById('editor-content');
         
         const isLocked = isLockedNode(currentNode);
         let text = currentNode.text || '';
+
+        if (currentNode.type === 'folder') {
+            el.value = text;
+            el.readOnly = isLocked;
+            el.style.backgroundColor = isLocked ? 'var(--hover-bg)' : 'transparent';
+            return;
+        }
         const frV = projectData.config.displayOptions.fr || '{{user}}';
         const scV = projectData.config.displayOptions.sc || '{{char}}';
 
@@ -2005,10 +2023,12 @@
         if (saveDebounceTimer && currentNode && !isLockedNode(currentNode)) {
             clearTimeout(saveDebounceTimer); saveDebounceTimer = null;
             let valToSave = document.getElementById('editor-content').value;
-            const frV = projectData.config.displayOptions.fr || '{{user}}';
-            const scV = projectData.config.displayOptions.sc || '{{char}}';
-            if (frV) valToSave = valToSave.split(frV).join('<Q7Fr>');
-            if (scV) valToSave = valToSave.split(scV).join('<Q7Sc>');
+            if (currentNode.type === 'item') {
+                const frV = projectData.config.displayOptions.fr || '{{user}}';
+                const scV = projectData.config.displayOptions.sc || '{{char}}';
+                if (frV) valToSave = valToSave.split(frV).join('<Q7Fr>');
+                if (scV) valToSave = valToSave.split(scV).join('<Q7Sc>');
+            }
             currentNode.text = valToSave;
             saveData();
         }
@@ -2027,7 +2047,9 @@
         titleEl.placeholder = node.type === 'folder' ? '新建文件夹' : '新建文本';
         
         const contentArea = document.getElementById('editor-content');
-        if (node.type === 'item') { contentArea.style.display = 'block'; refreshEditorContent(); } else { contentArea.style.display = 'none'; }
+        contentArea.style.display = 'block';
+        contentArea.placeholder = node.type === 'folder' ? '输入文件夹介绍（不计入随机）' : '开始创作...';
+        refreshEditorContent();
 
         const pathArr = getPath(projectData.data, node.id);
         document.getElementById('pathDisplay').innerText = pathArr ? pathArr.join(' > ') : getNodeDisplayName(node);
@@ -2059,10 +2081,12 @@
             saveDebounceTimer = setTimeout(() => {
                 if(editingNode) { 
                     let valToSave = val;
-                    const frV = projectData.config.displayOptions.fr || '{{user}}';
-                    const scV = projectData.config.displayOptions.sc || '{{char}}';
-                    if (frV) valToSave = valToSave.split(frV).join('<Q7Fr>');
-                    if (scV) valToSave = valToSave.split(scV).join('<Q7Sc>');
+                    if (editingNode.type === 'item') {
+                        const frV = projectData.config.displayOptions.fr || '{{user}}';
+                        const scV = projectData.config.displayOptions.sc || '{{char}}';
+                        if (frV) valToSave = valToSave.split(frV).join('<Q7Fr>');
+                        if (scV) valToSave = valToSave.split(scV).join('<Q7Sc>');
+                    }
                     editingNode.text = valToSave; 
                     saveData(); 
                 }
@@ -3370,64 +3394,168 @@
 
     function doFind() {
         const f = document.getElementById('findInput').value;
-        if (!f || !currentNode || currentNode.type !== 'item') return;
-        const el = document.getElementById('editor-content'); const text = el.value; const idx = text.indexOf(f, lastFindIndex);
-        
-        if (idx !== -1) { el.focus(); el.setSelectionRange(idx, idx + f.length); lastFindIndex = idx + f.length; } 
-        else {
+        if (!f || !currentNode) return;
+        const el = document.getElementById('editor-content');
+        const text = el.value;
+        const isRegex = !!projectData.config.regexReplace;
+
+        let idx = -1;
+        let matchLen = f.length;
+
+        if (isRegex) {
+            let re;
+            try {
+                re = new RegExp(f, 'gm');
+            } catch (e) {
+                showToast('正则表达式格式有误');
+                return;
+            }
+            re.lastIndex = lastFindIndex;
+            const m = re.exec(text);
+            if (m) {
+                idx = m.index;
+                matchLen = m[0].length;
+            }
+        } else {
+            idx = text.indexOf(f, lastFindIndex);
+        }
+
+        if (idx !== -1) {
+            el.focus();
+            el.setSelectionRange(idx, idx + matchLen);
+            lastFindIndex = idx + (matchLen > 0 ? matchLen : 1);
+        } else {
             if (projectData.config.globalFind) {
-                const allItems = getAllItems(projectData.data); const currentListIndex = allItems.findIndex(x => x.id === currentNode.id);
+                const allItems = getAllItems(projectData.data);
+                const currentListIndex = allItems.findIndex(x => x.id === currentNode.id);
                 if (currentListIndex !== -1) {
+                    let testRe = null;
+                    if (isRegex) {
+                        try {
+                            testRe = new RegExp(f, 'm');
+                        } catch (e) {
+                            showToast('正则表达式格式有误');
+                            return;
+                        }
+                    }
                     for (let i = currentListIndex + 1; i < allItems.length; i++) {
-                        if ((allItems[i].text || '').includes(f)) { selectNode(allItems[i]); showToast(`找到并跳至: ${getNodeDisplayName(allItems[i])}`); setTimeout(doFind, 50); return; }
+                        const itemText = allItems[i].text || '';
+                        const hit = isRegex ? testRe.test(itemText) : itemText.includes(f);
+                        if (hit) {
+                            selectNode(allItems[i]);
+                            showToast(`找到并跳至: ${getNodeDisplayName(allItems[i])}`);
+                            setTimeout(doFind, 50);
+                            return;
+                        }
                     }
                 }
-                lastFindIndex = 0; showToast('已找到末尾，没有更多匹配');
-            } else { lastFindIndex = 0; showToast('本篇已到末尾，再次点击从头查找'); }
+                lastFindIndex = 0;
+                showToast('已找到末尾，没有更多匹配');
+            } else {
+                lastFindIndex = 0;
+                showToast('本篇已到末尾，再次点击从头查找');
+            }
         }
     }
 
     function doReplace() {
-        const f1 = document.getElementById('findInput').value; const r1 = document.getElementById('replaceInput').value;
-        const isDouble = document.getElementById('doubleReplaceSwitch').checked; const f2 = document.getElementById('findInput2').value; const r2 = document.getElementById('replaceInput2').value;
+        const f1 = document.getElementById('findInput').value;
+        const r1 = document.getElementById('replaceInput').value;
+        const isDouble = document.getElementById('doubleReplaceSwitch').checked;
+        const f2 = document.getElementById('findInput2').value;
+        const r2 = document.getElementById('replaceInput2').value;
         if (!f1) return;
+
+        const isRegex = !!projectData.config.regexReplace;
+        let re1 = null, re2 = null;
+        let rep1 = r1, rep2 = r2;
+
+        if (isRegex) {
+            try {
+                re1 = new RegExp(f1, 'gm');
+                if (isDouble && f2) re2 = new RegExp(f2, 'gm');
+            } catch (e) {
+                showToast('正则表达式格式有误');
+                return;
+            }
+            rep1 = r1.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+            rep2 = r2.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+        }
+
+        const expandRep = (rep, match, args) => {
+            const hasGroups = typeof args[args.length - 1] === 'object' && args[args.length - 1] !== null;
+            const captures = hasGroups ? args.slice(0, -3) : args.slice(0, -2);
+            return rep.replace(/\$(\$|&|\d+)/g, (_, key) => {
+                if (key === '$') return '$';
+                if (key === '&') return match;
+                const idx = parseInt(key, 10) - 1;
+                return captures[idx] !== undefined ? captures[idx] : '';
+            });
+        };
+
+        const applyReplace = (srcText) => {
+            if (isRegex) {
+                if (isDouble && f2) {
+                    const tokens = [];
+                    let temp = srcText.replace(re1, (match, ...args) => {
+                        const idx = tokens.length;
+                        tokens.push(expandRep(rep1, match, args));
+                        return `\u0000REG_TMP_${idx}\u0000`;
+                    });
+                    temp = temp.replace(re2, rep2);
+                    for (let i = 0; i < tokens.length; i++) {
+                        temp = temp.split(`\u0000REG_TMP_${i}\u0000`).join(tokens[i]);
+                    }
+                    return temp;
+                } else {
+                    return srcText.replace(re1, rep1);
+                }
+            } else {
+                if (isDouble && f2) {
+                    const ph = "<TEMP_REP_" + Date.now() + ">";
+                    return srcText.split(f1).join(ph).split(f2).join(r2).split(ph).join(r1);
+                } else {
+                    return srcText.split(f1).join(r1);
+                }
+            }
+        };
 
         if (projectData.config.globalReplace) {
             const backupData = JSON.parse(JSON.stringify(projectData.data));
-            let replaceCount = 0; const allItems = getAllItems(projectData.data);
+            let replaceCount = 0;
+            const allItems = getAllItems(projectData.data);
             allItems.forEach(item => {
-                if(item.text && item.text.includes(f1) && !isLockedNode(item)) {
-                    let text = item.text;
-                    if (isDouble && f2) { const ph = "<TEMP_REP_" + Date.now() + ">"; text = text.split(f1).join(ph).split(f2).join(r2).split(ph).join(r1); } 
-                    else { text = text.split(f1).join(r1); }
-                    if(item.text !== text) { item.text = text; replaceCount++; }
+                if (item.text && !isLockedNode(item)) {
+                    const text = applyReplace(item.text);
+                    if (item.text !== text) {
+                        item.text = text;
+                        replaceCount++;
+                    }
                 }
             });
-            if(replaceCount > 0) { 
-                saveData(); 
-                if(currentNode && currentNode.type === 'item') refreshEditorContent(); 
+            if (replaceCount > 0) {
+                saveData();
+                if (currentNode && currentNode.type === 'item') refreshEditorContent();
                 replaceHistoryStack.push({ type: 'global', backup: backupData });
                 updateInlineUndoBtnUI();
                 showToast(`全局替换成功，共修改 ${replaceCount} 篇`);
-            } else { 
-                showToast("全库未找到可替换的目标，或目标处于锁定状态"); 
+            } else {
+                showToast("全库未找到可替换的目标，或目标处于锁定状态");
             }
         } else {
-            if (!currentNode || currentNode.type !== 'item') return;
+            if (!currentNode) return;
             if (isLockedNode(currentNode)) { showToast('该文本处于锁定状态下无法替换'); return; }
-            const backupText = currentNode.text;
-            let text = currentNode.text;
-            if (isDouble && f2) { const ph = "<TEMP_REP_" + Date.now() + ">"; text = text.split(f1).join(ph).split(f2).join(r2).split(ph).join(r1); } 
-            else { text = text.split(f1).join(r1); }
-            if (currentNode.text !== text) {
-                currentNode.text = text; 
-                document.getElementById('editor-content').value = currentNode.text;
-                saveData(); 
+            const backupText = currentNode.text || '';
+            const text = applyReplace(backupText);
+            if (backupText !== text) {
+                currentNode.text = text;
+                refreshEditorContent();
+                saveData();
                 replaceHistoryStack.push({ type: 'local', nodeId: currentNode.id, backupText: backupText });
                 updateInlineUndoBtnUI();
                 showToast("本文替换成功");
-            } else { 
-                showToast("文中未找到要替换的内容"); 
+            } else {
+                showToast("文中未找到要替换的内容");
             }
         }
     }
