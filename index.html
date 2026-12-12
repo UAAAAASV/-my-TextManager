@@ -653,6 +653,49 @@
             width: 15px; justify-content: center;
             font-size: 13.5px; line-height: 1;
         }
+		@keyframes taskSpin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes taskSlide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(260%); }
+        }
+        .task-progress-toast {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.96);
+            background: rgba(24, 26, 31, 0.88); color: #fff;
+            padding: 12px 18px; border-radius: var(--card-radius);
+            min-width: 230px; max-width: 84vw;
+            font-size: 13px; z-index: 5100;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        }
+        .task-progress-toast.show {
+            opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1);
+        }
+        .task-progress-head {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+        }
+        .task-progress-spinner {
+            width: 14px; height: 14px; flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            border-top-color: #fff; border-radius: 50%;
+            animation: taskSpin 0.75s linear infinite;
+        }
+        .task-progress-track {
+            width: 100%; height: 5px; border-radius: 99px;
+            background: rgba(255, 255, 255, 0.2); overflow: hidden;
+        }
+        .task-progress-fill {
+            height: 100%; width: 0%; border-radius: 99px;
+            background: var(--accent-color);
+            transition: width 0.12s ease;
+        }
+        .task-progress-fill.is-indeterminate {
+            width: 38% !important;
+            animation: taskSlide 1.1s ease-in-out infinite;
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/drag-drop-touch@1.3.1/DragDropTouch.min.js"></script>
 </head>
@@ -1126,6 +1169,16 @@
 
 <div id="toast" class="toast-msg">操作成功</div>
 
+<div id="taskProgressToast" class="task-progress-toast">
+    <div class="task-progress-head">
+        <span class="task-progress-spinner"></span>
+        <span id="taskProgressText">处理中...</span>
+    </div>
+    <div class="task-progress-track">
+        <div id="taskProgressFill" class="task-progress-fill"></div>
+    </div>
+</div>
+
 <script>
     const ICONS = {
         chevronRight: '<svg class="svg-icon" style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
@@ -1533,6 +1586,7 @@ function updateDesktopGrid() {
         isSaving = true;
         try {
             const dataToSave = JSON.parse(JSON.stringify(projectData));
+			if (dataToSave.config) dataToSave.config.tempEdit = false;
             await setDBData('textManagerPro', dataToSave);
         } catch (e) {
             console.error("存储失败:", e);
@@ -1629,6 +1683,29 @@ function updateDesktopGrid() {
     function showToast(msg) {
         const toast = document.getElementById('toast'); toast.innerText = msg; toast.classList.add('show');
         clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 2500);
+    }
+
+    function showTaskProgress(text, current = null, total = null) {
+        const box = document.getElementById('taskProgressToast');
+        const txtEl = document.getElementById('taskProgressText');
+        const fillEl = document.getElementById('taskProgressFill');
+        if (!box || !txtEl || !fillEl) return;
+        if (typeof current === 'number' && typeof total === 'number' && total > 0) {
+            const pct = Math.min(100, Math.max(0, Math.round((current / total) * 100)));
+            txtEl.innerText = `${text} ${pct}% (${current}/${total})`;
+            fillEl.classList.remove('is-indeterminate');
+            fillEl.style.width = pct + '%';
+        } else {
+            txtEl.innerText = text;
+            fillEl.style.width = '40%';
+            fillEl.classList.add('is-indeterminate');
+        }
+        box.classList.add('show');
+    }
+
+    function hideTaskProgress() {
+        const box = document.getElementById('taskProgressToast');
+        if (box) box.classList.remove('show');
     }
 
     function toggleAutoGroup() {
@@ -3048,28 +3125,41 @@ lastEditorCursorPos = null;
     }
 
     function startDupCheck(itemsToCreate) {
-        showToast("查重中，请稍候...");
-        setTimeout(() => {
-            let allExisting = getAllItems(projectData.data);
-            let simVal = parseInt(document.getElementById('simThreshold').value); let simT = isNaN(simVal) ? 80 : simVal;
-            let titleVal = parseInt(document.getElementById('titleSimThreshold').value); let titleT = isNaN(titleVal) ? 0 : titleVal;
-            dupQueue = []; finalItemsToInsert = [];
-            
-            for(let item of itemsToCreate) {
+        let allExisting = getAllItems(projectData.data);
+        let simVal = parseInt(document.getElementById('simThreshold').value); let simT = isNaN(simVal) ? 80 : simVal;
+        let titleVal = parseInt(document.getElementById('titleSimThreshold').value); let titleT = isNaN(titleVal) ? 0 : titleVal;
+        dupQueue = []; finalItemsToInsert = [];
+        const total = itemsToCreate.length;
+        let i = 0;
+
+        showTaskProgress('导入查重中...', 0, total);
+
+        function chunk() {
+            const end = Math.min(i + 25, total);
+            for (; i < end; i++) {
+                let item = itemsToCreate[i];
                 let newText = item.textLines.join('\n').replace(/^\n+|\n+$/g, ''); item._newText = newText;
                 let pureNewText = filterSkipPhrases(newText);
                 let bestMatch = null;
-                for(let exist of allExisting) {
+                for (let exist of allExisting) {
                     let pureOldText = filterSkipPhrases(exist.text);
-                    let tSim = titleT > 0 ? getSimilarity(getNodeDisplayName(exist), item.name, 2) : 0; 
+                    let tSim = titleT > 0 ? getSimilarity(getNodeDisplayName(exist), item.name, 2) : 0;
                     let contentSim = simT > 0 ? getSimilarity(pureOldText, pureNewText, 3) : 0;
-                    if((simT > 0 && contentSim >= simT) || (titleT > 0 && tSim >= titleT)) { bestMatch = exist; break; }
+                    if ((simT > 0 && contentSim >= simT) || (titleT > 0 && tSim >= titleT)) { bestMatch = exist; break; }
                 }
-                if(bestMatch) dupQueue.push({ newItem: item, oldItem: bestMatch }); else finalItemsToInsert.push(item);
+                if (bestMatch) dupQueue.push({ newItem: item, oldItem: bestMatch });
+                else finalItemsToInsert.push(item);
             }
-            dupContext = 'import'; dupActionAll = null; document.getElementById('dupApplyAll').checked = false;
-            processNextDup();
-        }, 50);
+            showTaskProgress('导入查重中...', i, total);
+            if (i < total) {
+                requestAnimationFrame(chunk);
+            } else {
+                hideTaskProgress();
+                dupContext = 'import'; dupActionAll = null; document.getElementById('dupApplyAll').checked = false;
+                processNextDup();
+            }
+        }
+        requestAnimationFrame(chunk);
     }
 
     function minimizeDupModal() {
@@ -3153,26 +3243,43 @@ lastEditorCursorPos = null;
         if(dupActionAll) processNextDup(); else setTimeout(processNextDup, 50);
     }
 
-    function finishImport() {
+    async function finishImport() {
+        const total = finalItemsToInsert.length;
         let importCount = 0;
-        finalItemsToInsert.forEach(item => {
-            let currentLevel = projectData.data;
-            for (let folderName of item.path) {
-                let folder = currentLevel.find(n => n.type === 'folder' && n.name === folderName);
-                if (!folder) {
-                    folder = { id: 'd_' + Math.random().toString(36).substr(2, 9), name: folderName, type: 'folder', _collapsed: false, children: [] };
-                    currentLevel.push(folder);
+        if (total > 0) showTaskProgress('正在写入导入数据...', 0, total);
+        let i = 0;
+
+        async function step() {
+            const end = Math.min(i + 150, total);
+            for (; i < end; i++) {
+                const item = finalItemsToInsert[i];
+                let currentLevel = projectData.data;
+                for (let folderName of item.path) {
+                    let folder = currentLevel.find(n => n.type === 'folder' && n.name === folderName);
+                    if (!folder) {
+                        folder = { id: 'd_' + Math.random().toString(36).substr(2, 9), name: folderName, type: 'folder', _collapsed: false, children: [] };
+                        currentLevel.push(folder);
+                    }
+                    currentLevel = folder.children;
                 }
-                currentLevel = folder.children;
+                currentLevel.push({ id: 'd_' + Math.random().toString(36).substr(2, 9), name: item.name, type: 'item', text: item._newText, isStarred: false });
+                importCount++;
             }
-            currentLevel.push({ id: 'd_' + Math.random().toString(36).substr(2, 9), name: item.name, type: 'item', text: item._newText, isStarred: false });
-            importCount++;
-        });
-        saveData(); renderTree(); showToast(`操作完成，新增导入 ${importCount} 项`);
+            if (total > 0) showTaskProgress('正在写入导入数据...', i, total);
+            if (i < total) {
+                requestAnimationFrame(step);
+            } else {
+                if (total > 0) showTaskProgress('正在保存数据...');
+                await saveData();
+                renderTree();
+                hideTaskProgress();
+                showToast(`操作完成，新增导入 ${importCount} 项`);
+            }
+        }
+        requestAnimationFrame(step);
     }
 
     function runDupCheckProcess(sourcePool, targetPool) {
-        showToast("正在查重中，请稍候...");
         let simVal = parseInt(document.getElementById('simThreshold').value); let simT = isNaN(simVal) ? 80 : simVal;
         let titleVal = parseInt(document.getElementById('titleSimThreshold').value); let titleT = isNaN(titleVal) ? 0 : titleVal;
         let pairs = projectData.config.dupSkipPairs || [];
@@ -3184,10 +3291,12 @@ lastEditorCursorPos = null;
         };
 
         dupQueue = [];
+        const total = sourcePool.length;
         let i = 0;
+        showTaskProgress('全库查重中...', 0, total);
 
         function chunk() {
-            let end = Math.min(i + 50, sourcePool.length); 
+            let end = Math.min(i + 25, total);
             for(; i < end; i++) {
                 let itemA = sourcePool[i];
                 let aPrep = getPrep(itemA);
@@ -3211,9 +3320,11 @@ lastEditorCursorPos = null;
                 }
             }
 
-            if(i < sourcePool.length) {
+            showTaskProgress('全库查重中...', i, total);
+            if(i < total) {
                 requestAnimationFrame(chunk);
             } else {
+                hideTaskProgress();
                 if(dupQueue.length === 0) { showToast("未发现任何重复项"); return; }
                 dupContext = 'global'; dupActionAll = null; document.getElementById('dupApplyAll').checked = false;
                 processNextDup();
@@ -3547,27 +3658,44 @@ lastEditorCursorPos = null;
                 const backupData = JSON.parse(JSON.stringify(projectData.data));
                 let count = 0;
                 const allItems = getAllItems(projectData.data);
-                allItems.forEach(item => {
-                    if (item.text && !isLockedNode(item)) {
-                        const formatted = formatAutoParagraphText(item.text);
-                        if (formatted !== item.text) {
-                            item.text = formatted;
-                            count++;
+                const total = allItems.length;
+                let i = 0;
+                showTaskProgress('全局自动分段中...', 0, total);
+
+                async function chunk() {
+                    const end = Math.min(i + 80, total);
+                    for (; i < end; i++) {
+                        const item = allItems[i];
+                        if (item.text && !isLockedNode(item)) {
+                            const formatted = formatAutoParagraphText(item.text);
+                            if (formatted !== item.text) {
+                                item.text = formatted;
+                                count++;
+                            }
                         }
                     }
-                });
-                if (count > 0) {
-                    saveData();
-                    if (currentNode) refreshEditorContent();
-                    replaceHistoryStack.push({ type: 'global', backup: backupData });
-                    updateInlineUndoBtnUI();
-                    if (document.getElementById('sysModal').style.display === 'flex') {
-                        openAutoParagraphModal();
+                    showTaskProgress('全局自动分段中...', i, total);
+                    if (i < total) {
+                        requestAnimationFrame(chunk);
+                    } else {
+                        if (count > 0) {
+                            showTaskProgress('正在保存...');
+                            await saveData();
+                            if (currentNode) refreshEditorContent();
+                            replaceHistoryStack.push({ type: 'global', backup: backupData });
+                            updateInlineUndoBtnUI();
+                            if (document.getElementById('sysModal').style.display === 'flex') {
+                                openAutoParagraphModal();
+                            }
+                            hideTaskProgress();
+                            showToast(`全局自动分段完成，共整理 ${count} 篇`);
+                        } else {
+                            hideTaskProgress();
+                            showToast('全库文本均无需调整分段');
+                        }
                     }
-                    showToast(`全局自动分段完成，共整理 ${count} 篇`);
-                } else {
-                    showToast('全库文本均无需调整分段');
                 }
+                requestAnimationFrame(chunk);
             };
         }
     }
@@ -4282,24 +4410,41 @@ lastEditorCursorPos = null;
             const backupData = JSON.parse(JSON.stringify(projectData.data));
             let replaceCount = 0;
             const allItems = getAllItems(projectData.data);
-            allItems.forEach(item => {
-                if (item.text && !isLockedNode(item)) {
-                    const text = applyReplace(item.text);
-                    if (item.text !== text) {
-                        item.text = text;
-                        replaceCount++;
+            const total = allItems.length;
+            let i = 0;
+            showTaskProgress('全局替换中...', 0, total);
+
+            async function chunk() {
+                const end = Math.min(i + 80, total);
+                for (; i < end; i++) {
+                    const item = allItems[i];
+                    if (item.text && !isLockedNode(item)) {
+                        const text = applyReplace(item.text);
+                        if (item.text !== text) {
+                            item.text = text;
+                            replaceCount++;
+                        }
                     }
                 }
-            });
-            if (replaceCount > 0) {
-                saveData();
-                if (currentNode && currentNode.type === 'item') refreshEditorContent();
-                replaceHistoryStack.push({ type: 'global', backup: backupData });
-                updateInlineUndoBtnUI();
-                showToast(`全局替换成功，共修改 ${replaceCount} 篇`);
-            } else {
-                showToast("全库未找到可替换的目标，或目标处于锁定状态");
+                showTaskProgress('全局替换中...', i, total);
+                if (i < total) {
+                    requestAnimationFrame(chunk);
+                } else {
+                    if (replaceCount > 0) {
+                        showTaskProgress('正在保存...');
+                        await saveData();
+                        if (currentNode && currentNode.type === 'item') refreshEditorContent();
+                        replaceHistoryStack.push({ type: 'global', backup: backupData });
+                        updateInlineUndoBtnUI();
+                        hideTaskProgress();
+                        showToast(`全局替换成功，共修改 ${replaceCount} 篇`);
+                    } else {
+                        hideTaskProgress();
+                        showToast("全库未找到可替换的目标，或目标处于锁定状态");
+                    }
+                }
             }
+            requestAnimationFrame(chunk);
         } else {
             if (!currentNode) return;
             if (isLockedNode(currentNode)) { showToast('该文本处于锁定状态下无法替换'); return; }
@@ -4457,19 +4602,22 @@ lastEditorCursorPos = null;
     async function pushToGist() {
         const token = localStorage.getItem('TMP_GithubToken'); 
         if(!token) return showToast("需填写 Token 推送");
-        showToast("正在处理数据包并上传...");
+        showTaskProgress("正在处理数据包...");
         
         setTimeout(async () => {
             try {
                 const dataObj = JSON.parse(JSON.stringify(projectData)); 
+                if (dataObj.config) dataObj.config.tempEdit = false;
                 let jsonStr = JSON.stringify(dataObj);
                 let finalContent = jsonStr;
                 let isCompressed = false;
                 if (jsonStr.length > 500000) {
+                    showTaskProgress("正在高密压缩数据...");
                     finalContent = await compressStringToBase64(jsonStr);
                     isCompressed = true;
                 }
 
+                showTaskProgress("正在上传至 GitHub 云端...");
                 let currentGistId = localStorage.getItem('TMP_GistId') || '';
                 const payload = {
                     description: isCompressed ? "TextManagerPro Data (Gzip Stream)" : "TextManagerPro Sync",
@@ -4499,8 +4647,10 @@ lastEditorCursorPos = null;
                 const resData = await res.json(); 
                 localStorage.setItem('TMP_GistId', resData.id); 
                 document.getElementById('gistIdInput').value = resData.id; 
+                hideTaskProgress();
                 showToast(isCompressed ? "云端高密压缩推送成功！" : "云端同步推送成功");
             } catch(e) { 
+                hideTaskProgress();
                 showToast("推送失败: " + e.message); 
             }
         }, 50);
@@ -4510,7 +4660,7 @@ lastEditorCursorPos = null;
         const token = localStorage.getItem('TMP_GithubToken'); 
         const currentGistId = localStorage.getItem('TMP_GistId');
         if(!currentGistId) return showToast("需要提供 Gist ID");
-        showToast("正在拉取云端数据...");
+        showTaskProgress("正在连接 GitHub 拉取数据...");
 
         setTimeout(async () => {
             try {
@@ -4524,30 +4674,47 @@ lastEditorCursorPos = null;
                 
                 let content = file.content;
                 if(file.truncated || !content) {
+                    showTaskProgress("文件较大，正在下载完整数据...");
                     const rawRes = await fetch(file.raw_url);
                     content = await rawRes.text();
                 }
+                showTaskProgress("正在解压并写入本地...");
                 content = await decompressBase64ToString(content);
 
                 const parsed = JSON.parse(content);
                 projectData.data = parsed.data || []; 
                 projectData.config = { ...defaultData.config, ...(parsed.config || {}) };
+                projectData.config.tempEdit = false;
                 
-                await saveData(); renderTree(); syncUIToConfig(); showToast("拉取覆盖成功");
+                await saveData(); renderTree(); syncUIToConfig();
+                hideTaskProgress();
+                showToast("拉取覆盖成功");
             } catch(e) { 
+                hideTaskProgress();
                 showToast("拉取失败: " + e.message); 
             }
         }, 50);
     }
 
     function exportJson() {
-        const exportData = JSON.parse(JSON.stringify(projectData));
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json;charset=utf-8'}));
-        const now = new Date();
-        const yyyy = now.getFullYear();
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-        a.download = `TextManager_${yyyy}${mm}${dd}.json`; a.click(); showToast('导出完成');
+        showTaskProgress('正在打包导出 JSON...');
+        setTimeout(() => {
+            try {
+                const exportData = JSON.parse(JSON.stringify(projectData));
+                if (exportData.config) exportData.config.tempEdit = false;
+                const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json;charset=utf-8'}));
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                a.download = `TextManager_${yyyy}${mm}${dd}.json`; a.click();
+                hideTaskProgress();
+                showToast('导出完成');
+            } catch(e) {
+                hideTaskProgress();
+                showToast('导出失败: ' + e.message);
+            }
+        }, 40);
     }
     
     function regenerateIds(node) {
@@ -4584,18 +4751,34 @@ lastEditorCursorPos = null;
     function importJson() {
         const input = document.createElement('input'); input.type = 'file'; input.accept = ".json";
         input.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            showTaskProgress('正在读取 JSON 文件...');
             const reader = new FileReader();
-            reader.onload = async (ev) => {
-                try {
-                    const parsed = JSON.parse(ev.target.result); 
-                    let added = 0;
-                    if(parsed.data && Array.isArray(parsed.data)) {
-                        added = mergeJsonData(projectData.data, parsed.data);
+            reader.onload = (ev) => {
+                showTaskProgress('正在解析并合并数据...');
+                setTimeout(async () => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result); 
+                        let added = 0;
+                        if(parsed.data && Array.isArray(parsed.data)) {
+                            added = mergeJsonData(projectData.data, parsed.data);
+                        }
+                        showTaskProgress('正在保存合并结果...');
+                        await saveData(); renderTree(); renderShortcuts(); updateQuickNavVisibility(); 
+                        hideTaskProgress();
+                        showToast(`导入合并成功，共新增 ${added} 项`);
+                    } catch(err) {
+                        hideTaskProgress();
+                        showToast('导入失败: 格式损坏');
                     }
-                    await saveData(); renderTree(); renderShortcuts(); updateQuickNavVisibility(); 
-                    showToast(`导入合并成功，共新增 ${added} 项`);
-                } catch(err) { showToast('导入失败: 格式损坏'); }
-            }; reader.readAsText(e.target.files[0], "UTF-8");
+                }, 40);
+            };
+            reader.onerror = () => {
+                hideTaskProgress();
+                showToast('读取文件失败');
+            };
+            reader.readAsText(file, "UTF-8");
         }; input.click();
     }
 
@@ -4689,6 +4872,7 @@ lastEditorCursorPos = null;
                 collapseAllFolders(projectData.data);
 
                 projectData.config = { ...defaultData.config, ...(savedData.config || {}) };
+				projectData.config.tempEdit = false;
                 projectData.config.uiTheme = { ...defaultUiTheme, ...(projectData.config.uiTheme || {}) };
                 if (!Array.isArray(projectData.config.customThemePresets)) projectData.config.customThemePresets = [];
                 selectedIds = new Set(projectData.config.selectedIds || []);
