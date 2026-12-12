@@ -550,26 +550,122 @@
             .mobile-tabbar button:active { color: var(--text-primary); }
             .mobile-tabbar button.tab-active { color: var(--accent-color); font-weight: 600; }
         }
+/* === 新增：宽屏折叠、半透明拆分按钮、设置分页、左栏精简 === */
+        .editor-main { position: relative; }
+        .quick-nav-edge, #mobileRandomFloat { position: absolute; }
+        #mobileRandomFloat { bottom: 16px; }
+        .sidebar.is-collapsed, .toolbox.is-collapsed {
+            width: 0 !important; min-width: 0 !important;
+            padding: 0 !important; border: none !important;
+            overflow: hidden !important; pointer-events: none;
+        }
+        .side-edge-fold {
+            position: absolute; top: 10px; z-index: 920;
+            width: 22px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border-radius: var(--radius);
+            color: var(--text-secondary); background: var(--hover-bg);
+            border: 1px solid var(--border-color);
+            opacity: 0;
+            transition: opacity 0.18s ease, color 0.15s ease;
+        }
+        .side-edge-fold:hover { opacity: 0.95; color: var(--text-primary); }
+        #foldLeftBtn { left: 2px; }
+        #foldRightBtn { right: 2px; }
+        #splitTextFloat {
+            display: none; position: fixed; bottom: 122px; right: 16px; z-index: 900;
+            align-items: center; gap: 4px; padding: 7px 13px; border-radius: 99px;
+            background: rgba(148, 163, 184, 0.22);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+            color: var(--text-primary); font-size: 12.5px; font-weight: 600;
+            cursor: pointer; touch-action: none; user-select: none;
+        }
+        #splitTextFloat:active { transform: scale(0.95); }
+        @media (min-width: 769px) {
+            #mobileQuickNewFloat { right: 336px; bottom: 28px; }
+            #splitTextFloat { right: 336px; bottom: 80px; }
+        }
+        @media (max-width: 768px) {
+            .side-edge-fold { display: none !important; }
+        }
+        .settings-tabs {
+            display: flex; gap: 4px; margin-bottom: 10px;
+            background: var(--bg-side); padding: 3px; border-radius: var(--radius);
+        }
+        .settings-tab-btn {
+            flex: 1; border: none; background: transparent;
+            height: 26px; border-radius: var(--radius);
+            font-size: 12px; color: var(--text-secondary);
+            cursor: pointer; transition: background-color 0.15s, color 0.15s;
+        }
+        .settings-tab-btn.active {
+            background: var(--bg-main); color: var(--accent-color);
+            font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+        .settings-tab-pane { display: none; }
+        .settings-tab-pane.active { display: block; animation: fadeSlideDown 0.14s ease-out; }
+        .search-wrap { position: relative; width: 100%; }
+        .search-wrap .search-box { padding-right: 28px; }
+        .search-clear-btn {
+            display: none; position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            width: 20px; height: 20px; border: none; border-radius: 50%;
+            background: transparent; color: var(--text-muted); font-size: 15px; line-height: 1;
+            cursor: pointer; align-items: center; justify-content: center; padding: 0;
+        }
+        .search-clear-btn:hover { background: var(--hover-bg); color: var(--text-primary); }
+        .mode-banner {
+            display: none; align-items: center; justify-content: space-between; gap: 6px;
+            margin-top: 6px; padding: 5px 8px; border-radius: var(--radius);
+            font-size: 11.5px; font-weight: 600;
+            background: rgba(239, 68, 68, 0.1); color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .mode-banner.is-ignore {
+            background: rgba(217, 119, 6, 0.1); color: #d97706;
+            border-color: rgba(217, 119, 6, 0.35);
+        }
+        .mode-banner button {
+            border: none; background: rgba(255,255,255,0.75); color: inherit;
+            border-radius: var(--radius); padding: 2px 7px; font-size: 11px;
+            font-weight: 600; cursor: pointer; flex-shrink: 0;
+        }
+        .side-mini-row {
+            margin-top: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+        }
+        .side-header .side-mini-row .btn {
+            width: 100% !important; height: 27px !important;
+            padding: 0 2px !important; font-size: 11.5px !important;
+        }
+        .editor-header { gap: 10px; }
+        .breadcrumb { flex: 1; min-width: 0; }
+        .editor-copy-btn {
+            height: 30px !important; min-width: 58px !important;
+            padding: 0 10px !important; font-size: 12.5px !important;
+        }
+        .node-type-icon {
+            cursor: pointer; padding: 4px 3px; margin: -4px -3px;
+            border-radius: var(--radius);
+            transition: transform 0.12s ease;
+        }
+        .node-type-icon:active { transform: scale(0.9); }
+        .node-type-icon.is-starred-custom {
+            width: 15px; justify-content: center;
+            font-size: 13.5px; line-height: 1;
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/drag-drop-touch@1.3.1/DragDropTouch.min.js"></script>
 </head>
 <body>
 
-<div id="quickNavLeft" class="quick-nav-edge" onclick="doQuickNav(-1)" title="上一篇">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-</div>
-<div id="quickNavRight" class="quick-nav-edge" onclick="doQuickNav(1)" title="下一篇">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-</div>
-
-<div id="mobileRandomFloat">
-    <button style="border:none; background:transparent; font-size:13px; font-weight:600; color:rgba(24,26,31,0.78); cursor:pointer; padding:2px 6px;" onclick="doRandom('local')">当前</button>
-    <div style="width:1px; height:14px; background:rgba(15,23,42,0.14); margin:0 8px;"></div>
-    <button style="border:none; background:transparent; font-size:13px; font-weight:600; color:rgba(24,26,31,0.78); cursor:pointer; padding:2px 6px;" onclick="doRandom('global')">全局</button>
-</div>
-
 <div id="mobileQuickNewFloat" title="快捷新建">
     <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</div>
+
+<div id="splitTextFloat" title="从光标处拆分为新文本（可拖拽）">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+    <span>拆分</span>
+    <svg class="svg-icon" style="transform: scaleX(-1);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
 </div>
 
 <div id="dupMinimizeFloat" style="display:none; position:fixed; right:20px; bottom:140px; background:rgba(37,99,235,0.88); color:white; padding:9px 15px; border-radius:99px; cursor:pointer; z-index:5000; box-shadow:0 4px 12px rgba(37,99,235,0.25); font-size:13px; font-weight:600; align-items:center; gap:6px;" onclick="restoreDupModal()">
@@ -581,19 +677,16 @@
     <div class="sidebar" id="sidebar">
         <div id="resizerLeft" style="position: absolute; right: 0; top: 0; bottom: 0; width: 5px; cursor: col-resize; z-index: 999; background: transparent;"></div>
 
-        <div class="side-header">
-            <div id="topActions" class="foldable-area" style="display: flex; gap: 6px;">
-                <button class="btn" onclick="importJson()">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>导入</span>
-                </button>
-                <button class="btn" onclick="exportJson()">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>导出</span>
-                </button>
+<div class="side-header">
+            <div class="search-wrap">
+                <input type="text" class="search-box" id="searchTree" placeholder="搜索目录" oninput="onSearchTreeInput()">
+                <button type="button" id="searchClearBtn" class="search-clear-btn" onclick="clearTreeSearch()" title="清空搜索">×</button>
             </div>
-            
-            <input type="text" class="search-box" id="searchTree" placeholder="搜索目录" oninput="clearTimeout(searchDebounceTimer); searchDebounceTimer=setTimeout(renderTree, 300)">
+
+            <div id="sideModeBanner" class="mode-banner">
+                <span id="sideModeBannerText"></span>
+                <button type="button" onclick="exitCheckboxMode()">退出</button>
+            </div>
             
             <div style="margin-top: 8px; display: flex; gap: 6px;">
                 <button class="btn" onclick="addNew('folder')">
@@ -608,9 +701,9 @@
 
             <div id="sideHeaderActions" class="foldable-area">
                 <div style="margin-top: 6px; display: flex; gap: 6px;">
-                    <button class="btn" onclick="copyCurrentText()">
-                        <span class="btn-icon" style="display:inline-flex;"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
-                        <span class="btn-text">复制内容</span>
+                    <button class="btn" onclick="openBatchModal()">
+                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>批量管理</span>
                     </button>
                     <button class="btn danger" id="deleteModeBtn" onclick="confirmDeleteCurrent()">
                         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
@@ -618,24 +711,20 @@
                     </button>
                 </div>
                 <div style="margin-top: 6px; display: flex; gap: 6px;">
-                    <button class="btn" onclick="openBatchModal()">
-                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                        <span>批量管理</span>
-                    </button>
                     <button class="btn" onclick="doRangeSelect()">
                         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>
                         <span>区间连选</span>
                     </button>
-                </div>
-                <div style="margin-top: 6px; display: flex; gap: 6px;">
                     <button class="btn" id="starFilterBtn" onclick="handleFilterBtnClick()">
                         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                         <span class="btn-text">收藏筛选</span>
                     </button>
-                    <button class="btn" onclick="toggleStarSelected()">
-                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        <span>收藏选中</span>
-                    </button>
+                </div>
+                <div class="side-mini-row">
+                    <button class="btn" onclick="setAllFoldersCollapsed(true)" title="全部折叠">全折</button>
+                    <button class="btn" onclick="setAllFoldersCollapsed(false)" title="全部展开">全展</button>
+                    <button class="btn" onclick="locateCurrentNodeInTree()" title="定位到当前打开的文本">定位</button>
+                    <button class="btn" id="clearChecksBtn" onclick="clearAllChecks()" title="清空当前所有勾选">清空</button>
                 </div>
             </div>
             
@@ -649,6 +738,23 @@
     </div>
 
     <div class="editor-main" onclick="closePanelsOnMobile()">
+<div id="foldLeftBtn" class="side-edge-fold" onclick="toggleDesktopSideFold('left', event)" title="折叠/展开左侧目录">
+            <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 15 12 12 15 9"/></svg>
+        </div>
+        <div id="foldRightBtn" class="side-edge-fold" onclick="toggleDesktopSideFold('right', event)" title="折叠/展开右侧工具">
+            <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="9 15 12 12 9 9"/></svg>
+        </div>
+        <div id="quickNavLeft" class="quick-nav-edge" onclick="event.stopPropagation(); doQuickNav(-1)" title="上一篇">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </div>
+        <div id="quickNavRight" class="quick-nav-edge" onclick="event.stopPropagation(); doQuickNav(1)" title="下一篇">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div id="mobileRandomFloat" onclick="event.stopPropagation()">
+            <button style="border:none; background:transparent; font-size:13px; font-weight:600; color:rgba(24,26,31,0.78); cursor:pointer; padding:2px 6px;" onclick="doRandom('local')">当前</button>
+            <div style="width:1px; height:14px; background:rgba(15,23,42,0.14); margin:0 8px;"></div>
+            <button style="border:none; background:transparent; font-size:13px; font-weight:600; color:rgba(24,26,31,0.78); cursor:pointer; padding:2px 6px;" onclick="doRandom('global')">全局</button>
+        </div>
         <div class="editor-header">
             <div class="breadcrumb" id="pathDisplay">请选择一个条目</div>
         </div>
@@ -679,7 +785,7 @@
             <div class="shortcuts-grid" id="shortcutGrid"></div>
         </div>
 
-        <div class="tool-section">
+        <div class="tool-section" id="findReplaceSection">
             <h4>
                 <span>查找与替换</span>
                 <div class="h4-extra" style="display:flex; align-items:center; gap:8px;">
@@ -745,119 +851,157 @@
             </div>
         </div>
 
-        <div class="tool-section" id="statsPanel">
+<div class="tool-section" id="statsPanel">
             <h4><span>设置与操作</span></h4>
             <div class="stats-collapsible-wrapper">
-                <div class="stat-item">
-                    <span>界面设置</span>
-                    <button class="btn" style="height:24px; min-width:44px; padding:0 8px; font-size:12px;" onclick="openThemeSettingsModal()">管理</button>
-                </div>
-                <div class="stat-item" id="stInternalSettingsRow" style="display:none;">
-                    <span>酒馆内部设置</span>
-                    <button class="btn" style="height:24px; min-width:44px; padding:0 8px; font-size:12px;" onclick="openStSettingsModal()">管理</button>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <span>删除二次确认</span>
-                    <input type="checkbox" id="confirmSwitch" onchange="saveConfig()">
-                </div>
-                <div class="stat-item">
-                    <span>工具自动缩回</span>
-                    <input type="checkbox" id="autoCloseToolboxSwitch" onchange="saveConfig()" title="手机端快捷插入后工具栏自动缩回">
-                </div>
-                <div class="stat-item">
-                    <span>文本锁定修改</span>
-                    <input type="checkbox" id="lockSwitch" onchange="toggleLockMode()" title="开启后在左侧打钩以单独锁定/解锁所选文本">
-                </div>
-                <div class="stat-item">
-                    <span>文本新建解锁</span>
-                    <input type="checkbox" id="autoUnlockOnNewSwitch" onchange="saveConfig()">
-                </div>
-                <div class="stat-item">
-                    <span>文本交替解锁</span>
-                    <input type="checkbox" id="autoUnlockOnSwapSwitch" onchange="saveConfig()">
-                </div>
-                <div class="stat-item">
-                    <span>文本拖拽排序</span>
-                    <input type="checkbox" id="dragSortSwitch" onchange="saveConfig(); renderTree();" title="开启后允许拖拽排序，关闭可防止手机端滑动冲突">
-                </div>
-                <div class="stat-item">
-                    <span>文本全局查找</span>
-                    <input type="checkbox" id="globalFindSwitch" onchange="saveConfig()">
-                </div>
-                <div class="stat-item">
-                    <span>文本全局替换</span>
-                    <input type="checkbox" id="globalReplaceSwitch" onchange="saveConfig()">
-                </div>
-				<div class="stat-item">
-                    <span>文本替换正则</span>
-                    <input type="checkbox" id="regexReplaceSwitch" onchange="saveConfig()">
-                </div>
-                <div class="stat-item">
-                    <span>文本临时修改</span>
-                    <input type="checkbox" id="tempEditSwitch" onchange="saveConfig()" title="开启后修改不保存，切换文本即还原">
-                </div>
-                <div class="stat-item">
-                    <span>文本自动回顶</span>
-                    <input type="checkbox" id="autoScrollTopSwitch" onchange="saveConfig()" title="切换文本时自动回到顶部">
-                </div>
-                <div class="stat-item">
-                    <span>文本快捷跳转</span>
-                    <input type="checkbox" id="quickNavSwitch" onchange="saveConfig()" title="手机端可见的左右文本切换">
-                </div>
-                <div class="stat-item">
-                    <span>文本快捷随机</span>
-                    <input type="checkbox" id="quickRandomSwitch" onchange="saveConfig()" title="手机端可见的底部悬浮随机按钮">
-                </div>
-                <div class="stat-item">
-                    <span>文本复制附加</span>
-                    <button class="btn" style="height:24px; min-width:44px; padding:0 8px; font-size:12px;" onclick="openCopyAddonModal()">管理</button>
+                <div class="settings-tabs">
+                    <button type="button" class="settings-tab-btn active" onclick="switchSettingsTab('base', this)">常规</button>
+                    <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('edit', this)">编辑</button>
+                    <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('quick', this)">快捷</button>
+                    <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('rand', this)">抽取</button>
                 </div>
 
-                <div class="stat-divider"></div>
-                <div id="quickNewSubOptions">
+                <div class="settings-tab-pane active" id="stPane_base">
                     <div class="stat-item">
-                        <span>所选后尾新建</span>
-                        <input type="checkbox" id="quickNewAfterSwitch" onchange="toggleQuickNewMode('after')">
+                        <span>全局界面设置</span>
+                        <button class="btn" style="height:24px; min-width:44px; padding:0 8px; font-size:12px;" onclick="openThemeSettingsModal()">管理</button>
+                    </div>
+                    <div class="stat-item" id="stInternalSettingsRow" style="display:none;">
+                        <span>酒馆内部设置</span>
+                        <button class="btn" style="height:24px; min-width:44px; padding:0 8px; font-size:12px;" onclick="openStSettingsModal()">管理</button>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span>删除二次确认</span>
+                        <input type="checkbox" id="confirmSwitch" onchange="saveConfig()">
                     </div>
                     <div class="stat-item">
-                        <span>所属末尾新建</span>
-                        <input type="checkbox" id="quickNewBottomSwitch" onchange="toggleQuickNewMode('bottom')">
+                        <span>工具自动缩回</span>
+                        <input type="checkbox" id="autoCloseToolboxSwitch" onchange="saveConfig()" title="手机端快捷插入后工具栏自动缩回">
                     </div>
-                </div>
-                <div class="stat-item">
-                    <span>文本快捷新建</span>
-                    <input type="checkbox" id="quickNewToggleBtn" onchange="toggleQuickNewMaster()">
+                    <div class="stat-item">
+                        <span>文本勾选锁定</span>
+                        <input type="checkbox" id="lockSwitch" onchange="toggleLockMode()" title="开启后在左侧打钩以单独锁定/解锁所选文本">
+                    </div>
+					<div class="stat-item">
+                        <span>文本全局锁定</span>
+                        <input type="checkbox" id="globalLockSwitch" onchange="toggleGlobalLock()" title="开启后全库文本只读不可修改，防止误改">
+                    </div>                    
+                    <div class="stat-item">
+                        <span>文本新建解锁</span>
+                        <input type="checkbox" id="autoUnlockOnNewSwitch" onchange="saveConfig()">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本交替解锁</span>
+                        <input type="checkbox" id="autoUnlockOnSwapSwitch" onchange="saveConfig()">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本拖拽排序</span>
+                        <input type="checkbox" id="dragSortSwitch" onchange="saveConfig(); renderTree();" title="开启后允许拖拽排序，关闭可防止手机端滑动冲突">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本自动回顶</span>
+                        <input type="checkbox" id="autoScrollTopSwitch" onchange="saveConfig()" title="切换文本时自动回到顶部">
+                    </div>
                 </div>
 
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <span>勾选忽略文本</span>
-                    <input type="checkbox" id="randomIgnoreCheckedSwitch" onchange="toggleRandomMode('ignore')">
-                </div>
-                <div class="stat-item">
-                    <span>文本随机抽取</span>
-                    <div style="display:flex; gap:4px;">
-                        <button class="btn" style="height:24px; min-width:40px; padding:0 8px; font-size:12px;" onclick="doRandom('local')">当前</button>
-                        <button class="btn" style="height:24px; min-width:40px; padding:0 8px; font-size:12px;" onclick="doRandom('global')">全局</button>
+                <div class="settings-tab-pane" id="stPane_edit">
+                    <div class="stat-item">
+                        <span>文本全局查找</span>
+                        <input type="checkbox" id="globalFindSwitch" onchange="saveConfig()">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本全局替换</span>
+                        <input type="checkbox" id="globalReplaceSwitch" onchange="saveConfig()">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本替换正则</span>
+                        <input type="checkbox" id="regexReplaceSwitch" onchange="saveConfig()">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本临时修改</span>
+                        <input type="checkbox" id="tempEditSwitch" onchange="saveConfig()" title="开启后修改不保存，切换文本即还原">
+                    </div>
+					<div class="stat-item">
+                        <span>文本正文搜索</span>
+                        <input type="checkbox" id="searchContentSwitch" onchange="saveConfig(); renderTree();" title="开启后左侧搜索框同时匹配文本正文">
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span>文本复制附加</span>
+                        <button class="btn" style="height:24px; min-width:44px; padding:0 8px; font-size:12px;" onclick="openCopyAddonModal()">管理</button>
+                    </div>
+                    <div class="stat-item">
+                        <span>文本自动分段</span>
+                        <div style="display:flex; gap:4px;">
+                            <button class="btn" style="height:24px; min-width:40px; padding:0 8px; font-size:12px;" onclick="doAutoParagraph('local')">当前</button>
+                            <button class="btn" style="height:24px; min-width:44px; padding:0 8px; font-size:12px;" onclick="openAutoParagraphModal()">管理</button>
+                        </div>
                     </div>
                 </div>
-                <div id="randomSelectedFoldersUI" style="display:none; flex-direction:column; background:var(--bg-side); padding:8px; border-radius:var(--radius); max-height:150px; overflow-y:auto; font-size:12px; color:var(--text-secondary); line-height: 1.5; margin-bottom: 6px;"></div>
 
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <span>目录折叠分组 (0为关)</span>
-                    <input type="checkbox" id="autoGroupSwitch" onchange="toggleAutoGroup()">
-                </div>
-                
-                <div id="groupSettingsUI">
-                    <div style="display: flex; align-items: center; gap: 4px; white-space: nowrap;">
-                        <span style="font-size: 12px; color: var(--text-secondary);">小分类:</span>
-                        <input type="number" id="groupSmallInput" value="10" style="width: 100%; min-width: 0; padding: 3px 6px; font-size: 12px;" onchange="updateGroupConfig()">
+                <div class="settings-tab-pane" id="stPane_quick">
+                    <div class="stat-item">
+                        <span>文本当前拆分</span>
+                        <input type="checkbox" id="splitBtnSwitch" onchange="saveConfig()" title="在正文区显示半透明可拖拽拆分按钮">
                     </div>
-                    <div style="display: flex; align-items: center; gap: 4px; white-space: nowrap;">
-                        <span style="font-size: 12px; color: var(--text-secondary);">大分类:</span>
-                        <input type="number" id="groupLargeInput" value="50" style="width: 100%; min-width: 0; padding: 3px 6px; font-size: 12px;" onchange="updateGroupConfig()">
+                    <div class="stat-item">
+                        <span>宽屏快捷按钮</span>
+                        <input type="checkbox" id="wideQuickBtnsSwitch" onchange="saveConfig()" title="开启后窄屏快捷按钮在宽屏也显示">
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span>文本快捷跳转</span>
+                        <input type="checkbox" id="quickNavSwitch" onchange="saveConfig()" title="左右文本切换按钮">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本快捷随机</span>
+                        <input type="checkbox" id="quickRandomSwitch" onchange="saveConfig()" title="底部悬浮随机按钮">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本快捷新建</span>
+                        <input type="checkbox" id="quickNewToggleBtn" onchange="toggleQuickNewMaster()">
+                    </div>
+                    <div id="quickNewSubOptions">
+                        <div class="stat-item">
+                            <span>所选后尾新建</span>
+                            <input type="checkbox" id="quickNewAfterSwitch" onchange="toggleQuickNewMode('after')">
+                        </div>
+                        <div class="stat-item">
+                            <span>所属末尾新建</span>
+                            <input type="checkbox" id="quickNewBottomSwitch" onchange="toggleQuickNewMode('bottom')">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-tab-pane" id="stPane_rand">
+                    <div class="stat-item">
+                        <span>勾选忽略文本</span>
+                        <input type="checkbox" id="randomIgnoreCheckedSwitch" onchange="toggleRandomMode('ignore')">
+                    </div>
+                    <div class="stat-item">
+                        <span>文本随机抽取</span>
+                        <div style="display:flex; gap:4px;">
+                            <button class="btn" style="height:24px; min-width:40px; padding:0 8px; font-size:12px;" onclick="doRandom('local')">当前</button>
+                            <button class="btn" style="height:24px; min-width:40px; padding:0 8px; font-size:12px;" onclick="doRandom('global')">全局</button>
+                        </div>
+                    </div>
+                    <div id="randomSelectedFoldersUI" style="display:none; flex-direction:column; background:var(--bg-side); padding:8px; border-radius:var(--radius); max-height:150px; overflow-y:auto; font-size:12px; color:var(--text-secondary); line-height: 1.5; margin-bottom: 6px;"></div>
+
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span>目录折叠分组 (0为关)</span>
+                        <input type="checkbox" id="autoGroupSwitch" onchange="toggleAutoGroup()">
+                    </div>
+                    <div id="groupSettingsUI">
+                        <div style="display: flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <span style="font-size: 12px; color: var(--text-secondary);">小分类:</span>
+                            <input type="number" id="groupSmallInput" value="10" style="width: 100%; min-width: 0; padding: 3px 6px; font-size: 12px;" onchange="updateGroupConfig()">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <span style="font-size: 12px; color: var(--text-secondary);">大分类:</span>
+                            <input type="number" id="groupLargeInput" value="50" style="width: 100%; min-width: 0; padding: 3px 6px; font-size: 12px;" onchange="updateGroupConfig()">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -895,7 +1039,7 @@
         <div id="sysModalTabs" style="display:none; gap:6px; margin-top:12px; margin-bottom:12px;">
             <button class="btn primary" id="tabImportBtn" style="flex:1; height:32px; font-size:12px; padding:0 2px;" onclick="switchBatchTab('import')">导入文本</button>
             <button class="btn" id="tabExportBtn" style="flex:1; height:32px; font-size:12px; padding:0 2px;" onclick="switchBatchTab('export')">导出文本</button>
-            <button class="btn" id="tabSyncBtn" style="flex:1; height:32px; font-size:12px; padding:0 2px;" onclick="switchBatchTab('sync')">云端同步</button>
+            <button class="btn" id="tabSyncBtn" style="flex:1; height:32px; font-size:12px; padding:0 2px;" onclick="switchBatchTab('sync')">备份同步</button>
             <button class="btn" id="tabStatsBtn" style="flex:1; height:32px; font-size:12px; padding:0 2px;" onclick="switchBatchTab('stats')">总数统计</button>
         </div>
 
@@ -909,6 +1053,14 @@
         <textarea id="sysModalTextarea" class="search-box" style="margin-top:10px; display:none; height:240px; padding:10px 12px; resize:none; line-height:1.5; font-size:13px; text-align:left;" placeholder="在此粘贴文本..."></textarea>
         
         <div id="sysModalSyncPanel" style="display:none; flex-direction:column; gap:12px; margin-top:10px;">
+		<div style="display:flex; gap:8px; padding-bottom:10px; border-bottom:1px dashed var(--border-color);">
+                <button class="btn" style="flex:1;" onclick="closeModal(); importJson();">导入 JSON</button>
+                <button class="btn" style="flex:1;" onclick="exportJson();">导出 JSON</button>
+            </div>
+			<div style="font-size:13px; color:var(--text-secondary); line-height:1.5;">
+                GitHub Gist 云端数据同步：<br>
+                <a href="https://github.com/settings/tokens/new" target="_blank" style="color:var(--accent-color); text-decoration:none; font-size:12px;">前往 GitHub 生成 Token (须勾选 gist 权限) →</a>
+            </div>
             <div>
                 <div style="font-size:12px; margin-bottom:4px; color:var(--text-secondary);">GitHub Token (仅存储):</div>
                 <input type="password" id="gistTokenInput" class="search-box" style="margin-top:0; width:100%; text-align:left;" placeholder="ghp_xxxxxx" onchange="localStorage.setItem('TMP_GithubToken', this.value)">
@@ -1004,7 +1156,9 @@
         fsTitle: 24,
         fsTree: 13.5,
         fsUi: 13,
-        radius: 4
+        radius: 4,
+        favIcon: '♥',
+        favColor: '#ec4899'
     };
 
     const THEME_PRESETS = [
@@ -1196,6 +1350,9 @@
             quickNav: false,
             quickRandom: false,
             quickNew: false,
+			splitBtnEnabled: false,
+            wideQuickBtns: false,
+			searchContent: false,
             quickNewMode: 'after',
             randomMode: 'none',
             autoGroup: false,
@@ -1207,6 +1364,11 @@
             copyAddon: {
                 prefixEnabled: false, prefixes: [],
                 suffixEnabled: false, suffixes: []
+            },
+            autoParagraph: {
+                blankLine: false,
+                protectQuotes: true,
+                minLen: 15
             }
         } 
     };
@@ -1293,18 +1455,49 @@
     document.addEventListener('focusin', (e) => { if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) lastFocusedElement = e.target; });
     document.addEventListener('click', () => { const toast = document.getElementById('toast'); if(toast.classList.contains('show')) toast.classList.remove('show'); }, true);
 
-    let isResizingLeft = false, isResizingRight = false;
+let isResizingLeft = false, isResizingRight = false;
+    let leftPanelWidth = 296, rightPanelWidth = 312;
+    let isLeftSideFolded = false, isRightSideFolded = false;
     const mainLayout = document.getElementById('mainLayout');
+
+function updateDesktopGrid() {
+        const sb = document.getElementById('sidebar');
+        const tb = document.getElementById('toolbox');
+        if (window.innerWidth <= 768) {
+            mainLayout.style.gridTemplateColumns = '';
+            sb.classList.remove('is-collapsed');
+            tb.classList.remove('is-collapsed');
+            return;
+        }
+        mainLayout.style.gridTemplateColumns = `${isLeftSideFolded ? 0 : leftPanelWidth}px 1fr ${isRightSideFolded ? 0 : rightPanelWidth}px`;
+        sb.classList.toggle('is-collapsed', isLeftSideFolded);
+        tb.classList.toggle('is-collapsed', isRightSideFolded);
+        const fLeft = document.getElementById('foldLeftBtn');
+        const fRight = document.getElementById('foldRightBtn');
+        const svgFoldLeft = '<svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 15 12 12 15 9"/></svg>';
+        const svgOpenLeft = '<svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="13 15 16 12 13 9"/></svg>';
+        const svgFoldRight = '<svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="9 15 12 12 9 9"/></svg>';
+        const svgOpenRight = '<svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="11 15 8 12 11 9"/></svg>';
+        if (fLeft) fLeft.innerHTML = isLeftSideFolded ? svgOpenLeft : svgFoldLeft;
+        if (fRight) fRight.innerHTML = isRightSideFolded ? svgOpenRight : svgFoldRight;
+    }
+
+    function toggleDesktopSideFold(side, e) {
+        if (e) e.stopPropagation();
+        if (side === 'left') isLeftSideFolded = !isLeftSideFolded;
+        else isRightSideFolded = !isRightSideFolded;
+        updateDesktopGrid();
+    }
 
     function applyDesktopLayoutFix() {
         if (window.innerWidth <= 768) {
             document.getElementById('sidebar').style.position = '';
             document.getElementById('toolbox').style.position = '';
-            mainLayout.style.gridTemplateColumns = '';
         } else {
             document.getElementById('sidebar').style.position = 'relative';
             document.getElementById('toolbox').style.position = 'relative';
         }
+        updateDesktopGrid();
         updateQuickNavVisibility();
     }
     window.addEventListener('resize', applyDesktopLayoutFix);
@@ -1317,10 +1510,9 @@
     });
     document.addEventListener('mousemove', (e) => {
         if (!isResizingLeft && !isResizingRight) return;
-        if (window.innerWidth <= 768) { isResizingLeft = isResizingRight = false; mainLayout.style.gridTemplateColumns = ''; return; }
-        let parts = (mainLayout.style.gridTemplateColumns || '296px 1fr 312px').split(' ');
-        if (isResizingLeft) { let newW = Math.max(220, Math.min(e.clientX, 600)); mainLayout.style.gridTemplateColumns = `${newW}px 1fr ${parts[2] || '312px'}`; }
-        if (isResizingRight) { let newW = Math.max(220, Math.min(window.innerWidth - e.clientX, 600)); mainLayout.style.gridTemplateColumns = `${parts[0] || '296px'} 1fr ${newW}px`; }
+        if (window.innerWidth <= 768) { isResizingLeft = isResizingRight = false; updateDesktopGrid(); return; }
+        if (isResizingLeft) { leftPanelWidth = Math.max(220, Math.min(e.clientX, 600)); isLeftSideFolded = false; updateDesktopGrid(); }
+        if (isResizingRight) { rightPanelWidth = Math.max(220, Math.min(window.innerWidth - e.clientX, 600)); isRightSideFolded = false; updateDesktopGrid(); }
     });
     document.addEventListener('mouseup', () => { isResizingLeft = isResizingRight = false; });
 
@@ -1328,7 +1520,7 @@
         const topEl = document.getElementById('topActions');
         const bottomEl = document.getElementById('sideHeaderActions');
         const icon = document.getElementById('sideActionsFoldIcon');
-        topEl.classList.toggle('is-folded');
+        if (topEl) topEl.classList.toggle('is-folded');
         const isFolded = bottomEl.classList.toggle('is-folded');
         icon.innerHTML = isFolded ? ICONS.chevronDown : ICONS.chevronUp;
     }
@@ -1362,6 +1554,9 @@
         projectData.config.autoScrollTop = document.getElementById('autoScrollTopSwitch').checked;
         projectData.config.quickNav = document.getElementById('quickNavSwitch').checked;
         projectData.config.quickRandom = document.getElementById('quickRandomSwitch').checked;
+		projectData.config.splitBtnEnabled = document.getElementById('splitBtnSwitch').checked;
+        projectData.config.wideQuickBtns = document.getElementById('wideQuickBtnsSwitch').checked;
+		projectData.config.searchContent = document.getElementById('searchContentSwitch').checked;
         projectData.config.quickNewMode = document.getElementById('quickNewAfterSwitch').checked ? 'after' : 'bottom';
         projectData.config.autoUnlockOnNew = document.getElementById('autoUnlockOnNewSwitch').checked;
         projectData.config.autoUnlockOnSwap = document.getElementById('autoUnlockOnSwapSwitch').checked;
@@ -1379,6 +1574,12 @@
         document.getElementById('autoScrollTopSwitch').checked = projectData.config.autoScrollTop;
         document.getElementById('quickNavSwitch').checked = projectData.config.quickNav;
         document.getElementById('quickRandomSwitch').checked = projectData.config.quickRandom;
+		document.getElementById('splitBtnSwitch').checked = !!projectData.config.splitBtnEnabled;
+        document.getElementById('wideQuickBtnsSwitch').checked = !!projectData.config.wideQuickBtns;
+		document.getElementById('searchContentSwitch').checked = !!projectData.config.searchContent;
+        document.getElementById('globalLockSwitch').checked = !!projectData.config.isLocked;
+        updateClearChecksBtn();
+        updateModeBanner();
         document.getElementById('autoUnlockOnNewSwitch').checked = !!projectData.config.autoUnlockOnNew;
         document.getElementById('autoUnlockOnSwapSwitch').checked = !!projectData.config.autoUnlockOnSwap;
         
@@ -1449,8 +1650,9 @@
         saveData(); updateSwapStatusUI(); refreshEditorContent();
     }
 
-    function isLockedNode(node) {
+function isLockedNode(node) {
         if (!node) return false;
+        if (projectData.config.isLocked && !node._bypassGlobalLock) return true;
         if (node.isLocked) return true;
         let isParentLocked = false;
         const checkParent = (list, targetId, currentLockStatus) => {
@@ -1463,6 +1665,22 @@
         }
         checkParent(projectData.data, node.id, false);
         return isParentLocked;
+    }
+
+    function toggleGlobalLock() {
+        projectData.config.isLocked = document.getElementById('globalLockSwitch').checked;
+        if (!projectData.config.isLocked) {
+            const clearBypass = (list) => list.forEach(n => { delete n._bypassGlobalLock; if (n.children) clearBypass(n.children); });
+            clearBypass(projectData.data);
+        }
+        saveData();
+        refreshEditorContent();
+        if (currentNode) {
+            const tEl = document.getElementById('editor-title');
+            if (tEl) tEl.readOnly = isLockedNode(currentNode);
+        }
+        renderTree();
+        showToast(projectData.config.isLocked ? '已开启全局锁定' : '已关闭全局锁定');
     }
 
     function isIgnoredNodeOrAncestor(targetId) {
@@ -1488,11 +1706,15 @@
         const starBtn = document.getElementById('starFilterBtn');
         if (!starBtn) return;
         const labelSpan = starBtn.querySelector('.btn-text') || starBtn;
-        if (window.currentCheckboxMode === 'ignore' || window.currentCheckboxMode === 'lock') {
+        if (window.currentCheckboxMode === 'ignore') {
+            labelSpan.innerText = '忽略筛选';
+            starBtn.style.color = '#d97706';
+            if (isIgnoreFilterMode) { starBtn.classList.add('primary'); starBtn.style.color = '#fff'; }
+            else starBtn.classList.remove('primary');
+        } else if (window.currentCheckboxMode === 'lock') {
             labelSpan.innerText = '锁定筛选';
             starBtn.style.color = '#ef4444';
-            const isActive = (window.currentCheckboxMode === 'ignore' && isIgnoreFilterMode) || (window.currentCheckboxMode === 'lock' && isLockFilterMode);
-            if (isActive) { starBtn.classList.add('primary'); starBtn.style.color = '#fff'; }
+            if (isLockFilterMode) { starBtn.classList.add('primary'); starBtn.style.color = '#fff'; }
             else starBtn.classList.remove('primary');
         } else {
             labelSpan.innerText = '收藏筛选';
@@ -1502,24 +1724,59 @@
         }
     }
 
+    function updateModeBanner() {
+        const banner = document.getElementById('sideModeBanner');
+        const txt = document.getElementById('sideModeBannerText');
+        if (!banner || !txt) return;
+        if (window.currentCheckboxMode === 'lock') {
+            banner.classList.remove('is-ignore');
+            banner.style.display = 'flex';
+            txt.innerText = '当前为【锁定勾选】，打勾即锁定';
+        } else if (window.currentCheckboxMode === 'ignore') {
+            banner.classList.add('is-ignore');
+            banner.style.display = 'flex';
+            txt.innerText = '当前为【忽略勾选】，打勾即不随机';
+        } else {
+            banner.style.display = 'none';
+        }
+    }
+
+    function exitCheckboxMode() {
+        const lockSw = document.getElementById('lockSwitch');
+        const ignSw = document.getElementById('randomIgnoreCheckedSwitch');
+        if (lockSw) lockSw.checked = false;
+        if (ignSw) ignSw.checked = false;
+        window.currentCheckboxMode = 'normal';
+        isLockFilterMode = false;
+        isIgnoreFilterMode = false;
+        updateFilterBtnUI();
+        updateModeBanner();
+        renderTree();
+    }
+
     function toggleLockMode() { 
         const lockSwitch = document.getElementById('lockSwitch');
         if (lockSwitch.checked) {
+            const ignSw = document.getElementById('randomIgnoreCheckedSwitch');
+            if (ignSw) ignSw.checked = false;
             window.currentCheckboxMode = 'lock';
             isIgnoreFilterMode = false;
-            showToast("已进入锁定模式\n左侧勾选即可锁定/解锁");
+            showToast("已进入锁定勾选\n左侧打勾即可锁定/解锁");
         } else {
             window.currentCheckboxMode = 'normal';
             isLockFilterMode = false;
-            showToast("已退出锁定模式");
+            showToast("已退出锁定勾选");
         }
         updateFilterBtnUI();
+        updateModeBanner();
         renderTree();
     }
 
     function toggleRandomMode(clickedMode) {
         const ignoreCheckbox = document.getElementById('randomIgnoreCheckedSwitch');
         if (ignoreCheckbox.checked) {
+            const lockSw = document.getElementById('lockSwitch');
+            if (lockSw) lockSw.checked = false;
             window.currentCheckboxMode = 'ignore';
             isLockFilterMode = false;
             showToast("已进入忽略文本模式\n左侧勾选加入/移出忽略名单");
@@ -1529,6 +1786,7 @@
             showToast("退出忽略文本模式");
         }
         updateFilterBtnUI();
+        updateModeBanner();
         renderTree();
     }
 
@@ -1559,6 +1817,7 @@
     function toggleRoleSwap() {
         if (projectData.config.autoUnlockOnSwap && currentNode && isLockedNode(currentNode)) {
             currentNode.isLocked = false;
+            currentNode._bypassGlobalLock = true;
             saveData();
             renderTree();
         }
@@ -1693,9 +1952,32 @@
     }
     window.toggleVirtualGroup = function(e, vId) { e.stopPropagation(); vgCollapseStates[vId] = !vgCollapseStates[vId]; renderTree(); }
 
-    function hasMatchingDescendant(node, filter) {
+function onSearchTreeInput() {
+        const inp = document.getElementById('searchTree');
+        const clr = document.getElementById('searchClearBtn');
+        if (clr) clr.style.display = (inp && inp.value) ? 'flex' : 'none';
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(renderTree, 300);
+    }
+
+    function clearTreeSearch() {
+        const inp = document.getElementById('searchTree');
+        const clr = document.getElementById('searchClearBtn');
+        if (inp) inp.value = '';
+        if (clr) clr.style.display = 'none';
+        renderTree();
+    }
+
+    function nodeMatchesFilter(node, filter) {
         if (!filter) return true;
         if (getNodeDisplayName(node).toLowerCase().includes(filter)) return true;
+        if (projectData.config.searchContent && node.text && node.text.toLowerCase().includes(filter)) return true;
+        return false;
+    }
+
+    function hasMatchingDescendant(node, filter) {
+        if (!filter) return true;
+        if (nodeMatchesFilter(node, filter)) return true;
         if (node.children) { for (let c of node.children) { if (hasMatchingDescendant(c, filter)) return true; } }
         return false;
     }
@@ -1721,13 +2003,11 @@
             const isVgCollapsedAndContainsCurrent = vgCollapseStates[vId] && containsCurrentNode(chunk);
             const content = document.createElement('div'); 
             content.className = 'item-row sticky-folder' + (isVgCollapsedAndContainsCurrent ? ' active' : '');
-            
-            /* 修正粘性顶端紧贴 0px */
             content.style.top = (depth * 36) + 'px';
             content.style.zIndex = 40 - depth;
 
             const foldIcon = `<span class="fold-icon" onclick="toggleVirtualGroup(event, '${vId}')">${vgCollapseStates[vId] ? ICONS.chevronRight : ICONS.chevronDown}</span>`;
-            const boxIcon = `<span class="node-type-icon">${isSmallGroup ? ICONS.layers : ICONS.box}</span>`;
+            const boxIcon = `<span class="node-type-icon" style="cursor:default;">${isSmallGroup ? ICONS.layers : ICONS.box}</span>`;
 
             content.innerHTML = `<span class="index-badge">${startIdx}.</span>${foldIcon}${boxIcon}<span style="flex:1; color:var(--text-secondary); font-size:calc(var(--fs-tree) - 0.5px); margin-left:2px;">${startIdx} - ${endIdx}</span>`;
             content.onclick = (e) => toggleVirtualGroup(e, vId); row.appendChild(content);
@@ -1747,7 +2027,6 @@
 
     function handleMove(sourceId, targetId, pos) {
         if (!sourceId || !targetId || sourceId === targetId) return;
-        
         const isDescendant = (list, pid, cid) => {
             const p = list.find(n => n.id === pid);
             if(!p || !p.children) return false;
@@ -1763,7 +2042,6 @@
                 if(list[i].children && removeSource(list[i].children)) return true;
             } return false;
         };
-        
         const insertNode = (list) => {
             for(let i = 0; i < list.length; i++) {
                 if(list[i].id === targetId) {
@@ -1782,19 +2060,39 @@
         };
 
         removeSource(projectData.data);
-        if(sourceNode) {
-            insertNode(projectData.data);
-            saveData(); renderTree();
+        if(sourceNode) { insertNode(projectData.data); saveData(); renderTree(); }
+    }
+
+    function toggleNodeStar(e, id) {
+        e.stopPropagation();
+        const findAndToggle = (list) => {
+            for (let n of list) {
+                if (n.id === id) { n.isStarred = !n.isStarred; return n; }
+                if (n.children) { const r = findAndToggle(n.children); if (r) return r; }
+            }
+            return null;
+        };
+        const target = findAndToggle(projectData.data);
+        if (target) {
+            saveData();
+            renderTree();
+            showToast(target.isStarred ? '已收藏' : '已取消收藏');
         }
     }
 
     function renderActualNodes(nodes, container, filter, displayIndex, depth) {
         let currentIndex = displayIndex;
         const ignoredList = projectData.config.ignoredIds || [];
+        const themeCfg = projectData.config.uiTheme || defaultUiTheme;
+        const favIconStr = themeCfg.favIcon !== undefined ? themeCfg.favIcon : '♥';
+        const favColor = themeCfg.favColor || '#ec4899';
+        const solidFolderSvg = '<svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+        const solidFileSvg = '<svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" fill="none" stroke="var(--bg-main)" stroke-width="1.6"/></svg>';
+		const solidLockSvg = '<svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none"/></svg>';
 
         nodes.forEach((node) => {
             const dispName = getNodeDisplayName(node);
-            const isMatch = filter && dispName.toLowerCase().includes(filter);
+            const isMatch = filter && nodeMatchesFilter(node, filter);
             const childMatch = filter && node.children && hasMatchingDescendant(node, filter);
             
             const isStarMatch = !isStarFilterMode || node.isStarred;
@@ -1831,7 +2129,6 @@
             content.className = rowClass;
             if (node.type === 'folder') {
                 content.classList.add('sticky-folder');
-                /* 修复顶部粘性无缝隙 */
                 content.style.top = (depth * 36) + 'px';
                 content.style.zIndex = 40 - depth;
             }
@@ -1843,9 +2140,26 @@
                 ? `<span class="fold-icon" onclick="toggleFold(event, '${node.id}')">${node._collapsed ? ICONS.chevronRight : ICONS.chevronDown}</span>`
                 : `<span class="fold-icon" style="pointer-events:none;opacity:0;"></span>`;
             
-            const iconClass = node.isLocked ? 'node-type-icon is-locked' : (node.type === 'folder' ? 'node-type-icon is-folder' : 'node-type-icon');
-            const typeSvg = node.isLocked ? ICONS.lock : (node.type === 'folder' ? ICONS.folder : ICONS.file);
-            const typeIcon = `<span class="${iconClass}">${typeSvg}</span>`;
+            let typeIcon = '';
+            let starAfterTitle = '';
+            if (node.isLocked) {
+                if (node.isStarred) {
+                    typeIcon = `<span class="node-type-icon is-locked" onclick="toggleNodeStar(event, '${node.id}')" style="color:${escapeHTML(favColor)};" title="已锁定且已收藏（点击图标可取消收藏）">${solidLockSvg}</span>`;
+                } else {
+                    typeIcon = `<span class="node-type-icon is-locked" onclick="toggleNodeStar(event, '${node.id}')" title="已锁定（点击图标可收藏）">${ICONS.lock}</span>`;
+                }
+            } else if (node.isStarred) {
+                if (favIconStr) {
+                    typeIcon = `<span class="node-type-icon is-starred-custom" onclick="toggleNodeStar(event, '${node.id}')" style="color:${escapeHTML(favColor)};" title="点击取消收藏">${escapeHTML(favIconStr)}</span>`;
+                } else {
+                    const sSvg = node.type === 'folder' ? solidFolderSvg : solidFileSvg;
+                    typeIcon = `<span class="node-type-icon" onclick="toggleNodeStar(event, '${node.id}')" style="color:${escapeHTML(favColor)};" title="点击取消收藏">${sSvg}</span>`;
+                }
+            } else {
+                const iconClass = node.type === 'folder' ? 'node-type-icon is-folder' : 'node-type-icon';
+                const typeSvg = node.type === 'folder' ? ICONS.folder : ICONS.file;
+                typeIcon = `<span class="${iconClass}" onclick="toggleNodeStar(event, '${node.id}')" title="点击收藏">${typeSvg}</span>`;
+            }
             
             let isChecked = false;
             if (window.currentCheckboxMode === 'lock') isChecked = node.isLocked === true;
@@ -1854,12 +2168,11 @@
 
             const checkedAttr = isChecked ? 'checked' : '';
             const cbClass = isIgnored ? 'node-cb is-ignored-node' : 'node-cb';
-            const starIcon = node.isStarred ? `<span style="display:inline-flex;vertical-align:middle;margin-left:5px;">${ICONS.star}</span>` : '';
 
             content.innerHTML = `<input type="checkbox" class="${cbClass}" onclick="toggleCheck(event, '${node.id}')" ${checkedAttr}>
             <span class="index-badge">${currentIndex}.</span>
             ${foldIcon}${typeIcon}
-            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-left:2px;">${escapeHTML(dispName)}${starIcon}</span>`;
+            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-left:2px;">${escapeHTML(dispName)}${starAfterTitle}</span>`;
             
             content.onclick = (e) => { if(e.target.tagName !== 'INPUT') selectNode(node); };
             
@@ -1893,6 +2206,74 @@
         return currentIndex;
     }
 
+    function updateClearChecksBtn() {
+        const btn = document.getElementById('clearChecksBtn');
+        if (!btn) return;
+        const count = selectedIds.size;
+        if (count > 0) {
+            btn.innerText = `清空(${count})`;
+            btn.classList.add('accent-text');
+        } else {
+            btn.innerText = '清空';
+            btn.classList.remove('accent-text');
+        }
+    }
+
+    function clearAllChecks() {
+        if (window.currentCheckboxMode !== 'normal') {
+            exitCheckboxMode();
+        }
+        selectedIds.clear();
+        checkHistory = [];
+        projectData.config.selectedIds = [];
+        saveData();
+        updateClearChecksBtn();
+        renderTree();
+        showToast('已清空勾选');
+    }
+
+    function setAllFoldersCollapsed(collapsed) {
+        const walk = (list) => {
+            for (let n of list) {
+                if (n.type === 'folder') {
+                    n._collapsed = collapsed;
+                    if (n.children) walk(n.children);
+                }
+            }
+        };
+        walk(projectData.data);
+        Object.keys(vgCollapseStates).forEach(k => { vgCollapseStates[k] = collapsed; });
+        saveData();
+        renderTree();
+        showToast(collapsed ? '已全部折叠' : '已全部展开');
+    }
+
+    function locateCurrentNodeInTree() {
+        if (!currentNode) { showToast('当前未打开任何文本'); return; }
+        const expandP = (list, tid) => {
+            for (let node of list) {
+                if (node.id === tid) return true;
+                if (node.children && expandP(node.children, tid)) { node._collapsed = false; return true; }
+            }
+            return false;
+        };
+        expandP(projectData.data, currentNode.id);
+        Object.keys(vgCollapseStates).forEach(k => { vgCollapseStates[k] = false; });
+        renderTree();
+        setTimeout(() => {
+            const row = document.querySelector(`input[onclick*="${currentNode.id}"]`)?.parentElement;
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const flashHex = (projectData.config.uiTheme && projectData.config.uiTheme.flashColor) || '#fef08a';
+                const fRgb = hexToRgb(flashHex) || { r: 254, g: 240, b: 138 };
+                row.animate([
+                    { backgroundColor: `rgba(${fRgb.r}, ${fRgb.g}, ${fRgb.b}, 0.95)` },
+                    { backgroundColor: `rgba(${fRgb.r}, ${fRgb.g}, ${fRgb.b}, 0)` }
+                ], { duration: 1200, easing: 'ease-out' });
+            }
+        }, 60);
+    }
+
     function toggleCheck(e, id) {
         e.stopPropagation();
         if (window.currentCheckboxMode === 'ignore') {
@@ -1923,6 +2304,22 @@
             return;
         }
 
+        if (e.shiftKey && e.target.checked && checkHistory.length >= 1) {
+            const anchorId = checkHistory[checkHistory.length - 1];
+            const idx1 = currentVisibleIds.indexOf(anchorId);
+            const idx2 = currentVisibleIds.indexOf(id);
+            if (idx1 !== -1 && idx2 !== -1) {
+                const start = Math.min(idx1, idx2), end = Math.max(idx1, idx2);
+                for (let i = start; i <= end; i++) selectedIds.add(currentVisibleIds[i]);
+                checkHistory = [anchorId, id];
+                projectData.config.selectedIds = Array.from(selectedIds);
+                saveData();
+                updateClearChecksBtn();
+                renderTree();
+                return;
+            }
+        }
+
         if (e.target.checked) { 
             selectedIds.add(id); 
             checkHistory.push(id); 
@@ -1933,16 +2330,11 @@
         }
         projectData.config.selectedIds = Array.from(selectedIds);
         saveData();
-        
-        if (window.currentCheckboxMode === 'delete') {
-            const btn = document.getElementById('deleteModeBtn');
-            const label = btn.querySelector('.btn-text') || btn;
-            label.innerText = `确认删除(${selectedIds.size})`;
-        }
+        updateClearChecksBtn();
     }
     
     function doRangeSelect() {
-        if (checkHistory.length < 2) { showToast("请先单独勾选两个项作为首尾"); return; }
+        if (checkHistory.length < 2) { showToast("请先勾选首尾两个框，再点区间连选"); return; }
         const idx1 = currentVisibleIds.indexOf(checkHistory[0]); const idx2 = currentVisibleIds.indexOf(checkHistory[1]);
         if (idx1 === -1 || idx2 === -1) { showToast("选中的项被折叠隐藏，请先展开"); return; }
         const start = Math.min(idx1, idx2); const end = Math.max(idx1, idx2);
@@ -1964,14 +2356,10 @@
         } else {
             for (let i = start; i <= end; i++) selectedIds.add(currentVisibleIds[i]);
             projectData.config.selectedIds = Array.from(selectedIds);
-            if(window.currentCheckboxMode === 'delete') {
-                const btn = document.getElementById('deleteModeBtn');
-                const label = btn.querySelector('.btn-text') || btn;
-                label.innerText = `确认删除(${selectedIds.size})`;
-            }
+            updateClearChecksBtn();
         }
         saveData();
-        renderTree(); showToast(`连选 ${end - start + 1} 项`);
+        renderTree(); showToast(`已连选 ${end - start + 1} 项`);
     }
 
     function toggleQuickNewMaster() {
@@ -1992,9 +2380,39 @@
         saveConfig();
     }
 
+    function pruneGhostIds() {
+        const existSet = new Set();
+        const walk = (list) => {
+            for (let n of list) {
+                existSet.add(n.id);
+                if (n.children) walk(n.children);
+            }
+        };
+        walk(projectData.data);
+        let changed = false;
+        if (Array.isArray(projectData.config.ignoredIds)) {
+            const cleaned = projectData.config.ignoredIds.filter(id => existSet.has(id));
+            if (cleaned.length !== projectData.config.ignoredIds.length) {
+                projectData.config.ignoredIds = cleaned;
+                changed = true;
+            }
+        }
+        let selChanged = false;
+        selectedIds.forEach(id => {
+            if (!existSet.has(id)) { selectedIds.delete(id); selChanged = true; }
+        });
+        if (selChanged) {
+            projectData.config.selectedIds = Array.from(selectedIds);
+            if (typeof updateClearChecksBtn === 'function') updateClearChecksBtn();
+            changed = true;
+        }
+        if (changed) saveData();
+    }
+
     function updateRandomFoldersUI() {
         const ui = document.getElementById('randomSelectedFoldersUI');
         if (window.currentCheckboxMode !== 'ignore') { ui.style.display = 'none'; return; }
+        pruneGhostIds();
         
         let ignoredCount = (projectData.config.ignoredIds || []).length;
         let htmlContent = '';
@@ -2044,6 +2462,7 @@
 
         const titleEl = document.getElementById('editor-title');
         titleEl.value = node.name || '';
+		titleEl.readOnly = isLockedNode(node);
         titleEl.placeholder = node.type === 'folder' ? '新建文件夹' : '新建文本';
         
         const contentArea = document.getElementById('editor-content');
@@ -2093,6 +2512,7 @@
             }, 800); 
         };
         
+lastEditorCursorPos = null;
         contentArea.onclick = () => { if (isLockedNode(currentNode) && !hasShownLockToast) { showToast("此文本处于锁定保护状态"); hasShownLockToast = true; } };
         contentArea.onfocus = () => { if (!isLockedNode(currentNode)) updateQuickNavVisibility(true); };
         contentArea.onblur = () => setTimeout(()=>updateQuickNavVisibility(false), 200);
@@ -2115,10 +2535,93 @@
         }, 100);
     }
 
+    let lastEditorCursorPos = null;
+    ['click', 'keyup', 'input', 'touchend', 'select'].forEach(evt => {
+        document.getElementById('editor-content').addEventListener(evt, function() {
+            if (typeof this.selectionStart === 'number') lastEditorCursorPos = this.selectionStart;
+        });
+    });
+
+    function switchSettingsTab(tabKey, btnEl) {
+        document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.settings-tab-pane').forEach(p => p.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        const pane = document.getElementById('stPane_' + tabKey);
+        if (pane) pane.classList.add('active');
+    }
+
+    function doSplitCurrentText() {
+        if (!currentNode || currentNode.type !== 'item') { showToast('请先选择一个文本条目'); return; }
+        if (isLockedNode(currentNode)) { showToast('此文本处于锁定状态，无法拆分'); return; }
+
+        const el = document.getElementById('editor-content');
+        let pos = (document.activeElement === el && typeof el.selectionStart === 'number')
+            ? el.selectionStart
+            : (typeof lastEditorCursorPos === 'number' ? lastEditorCursorPos : el.selectionStart);
+
+        const val = el.value || '';
+        if (typeof pos !== 'number' || pos <= 0 || pos >= val.length) {
+            showToast('请先点击正文，把光标停在要切开的位置');
+            return;
+        }
+
+        const part1Raw = val.slice(0, pos).replace(/\n+$/, '');
+        const part2Raw = val.slice(pos).replace(/^\n+/, '');
+        if (!part1Raw.trim() || !part2Raw.trim()) {
+            showToast('切分点前后不能为空');
+            return;
+        }
+
+        if (saveDebounceTimer) { clearTimeout(saveDebounceTimer); saveDebounceTimer = null; }
+
+        const toStorage = (txt) => {
+            if (projectData.config.showRawPlaceholder) return txt;
+            const frV = projectData.config.displayOptions.fr || '{{user}}';
+            const scV = projectData.config.displayOptions.sc || '{{char}}';
+            const t1 = '__Q7_FR_' + Date.now() + '__';
+            const t2 = '__Q7_SC_' + Date.now() + '__';
+            let res = txt;
+            if (projectData.config.isSwapped) {
+                if (scV) res = res.split(scV).join(t1);
+                if (frV) res = res.split(frV).join(t2);
+            } else {
+                if (frV) res = res.split(frV).join(t1);
+                if (scV) res = res.split(scV).join(t2);
+            }
+            return res.split(t1).join('<Q7Fr>').split(t2).join('<Q7Sc>');
+        };
+
+        currentNode.text = toStorage(part1Raw);
+        const newNode = {
+            id: 'd_' + Math.random().toString(36).substr(2, 9),
+            name: currentNode.name || '',
+            type: 'item',
+            _collapsed: false,
+            text: toStorage(part2Raw),
+            isStarred: false,
+            isLocked: false
+        };
+
+        const insertAfter = (list, targetId) => {
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].id === targetId) { list.splice(i + 1, 0, newNode); return true; }
+                if (list[i].children && insertAfter(list[i].children, targetId)) return true;
+            }
+            return false;
+        };
+        insertAfter(projectData.data, currentNode.id);
+
+        saveData();
+        renderTree();
+        selectNode(newNode);
+        showToast('已拆分为同名新文本');
+    }
+
     function updateQuickNavVisibility(forceHide = false) {
         const left = document.getElementById('quickNavLeft'); const right = document.getElementById('quickNavRight');
         const isDrawerOpen = document.getElementById('sidebar').classList.contains('show') || document.getElementById('toolbox').classList.contains('show');
-        const hideAll = forceHide || isDrawerOpen || window.innerWidth > 768;
+        const allowByWidth = (window.innerWidth <= 768) || !!projectData.config.wideQuickBtns;
+        const hideAll = forceHide || isDrawerOpen || !allowByWidth;
 
         if (hideAll || !projectData.config.quickNav || !currentNode || currentNode.type !== 'item') {
             left.style.display = 'none'; right.style.display = 'none';
@@ -2128,6 +2631,11 @@
         const newFloat = document.getElementById('mobileQuickNewFloat');
         randFloat.style.display = (!hideAll && projectData.config.quickRandom) ? 'flex' : 'none';
         newFloat.style.display = (!hideAll && projectData.config.quickNew) ? 'flex' : 'none';
+
+        const splitFloat = document.getElementById('splitTextFloat');
+        if (splitFloat) {
+            splitFloat.style.display = (!isDrawerOpen && projectData.config.splitBtnEnabled && currentNode && currentNode.type === 'item') ? 'flex' : 'none';
+        }
     }
     
     function doQuickNav(dir) {
@@ -2156,7 +2664,8 @@
         const newNode = {
             id: 'd_' + Math.random().toString(36).substr(2, 9),
             name: type === 'folder' ? '新建文件夹' : '',
-            type: type, _collapsed: false, text: type === 'item' ? '' : undefined, children: type === 'folder' ? [] : undefined, isStarred: false, isLocked: false
+            type: type, _collapsed: false, text: type === 'item' ? '' : undefined, children: type === 'folder' ? [] : undefined, isStarred: false, isLocked: false,
+			_bypassGlobalLock: !!projectData.config.autoUnlockOnNew
         };
         
         let mode = projectData.config.quickNewMode || 'after';
@@ -2197,92 +2706,89 @@
     }
 
     function confirmDeleteCurrent() {
-        const btn = document.getElementById('deleteModeBtn');
-        const label = btn.querySelector('.btn-text') || btn;
-
-        if (window.currentCheckboxMode !== 'delete') {
-            selectedIds.clear();
-            checkHistory = [];
-            projectData.config.selectedIds = [];
-            saveData();
-
-            window.currentCheckboxMode = 'delete';
-            label.innerText = '确认删除(0)';
-            btn.classList.add('active-mode');
-            showToast("已清空勾选并进入删除模式\n请勾选需要删除的项目");
-            renderTree();
-        } else {
-            if (selectedIds.size === 0) {
-                window.currentCheckboxMode = 'normal';
-                label.innerText = '删除文本';
-                btn.classList.remove('active-mode');
-                renderTree();
-                showToast("已退出删除模式");
-                return;
-            }
+        if (selectedIds.size > 0) {
             doActualDelete();
+            return;
         }
+        if (!currentNode) {
+            showToast('请先勾选要删除的项，或先打开一篇文本');
+            return;
+        }
+        if (isLockedNode(currentNode)) {
+            showToast('当前文本处于锁定状态，无法删除');
+            return;
+        }
+        const delTarget = currentNode;
+        confirmAction(`未勾选列表项，确定要删除当前打开的「${getNodeDisplayName(delTarget)}」吗？`, () => {
+            removeNodeById(projectData.data, delTarget.id);
+			pruneGhostIds();
+            currentNode = null;
+            document.getElementById('editorContainer').style.visibility = 'hidden';
+            document.getElementById('emptyState').style.display = 'flex';
+            document.getElementById('pathDisplay').innerText = '请选择一个条目';
+            saveData();
+            renderTree();
+            showToast('已删除当前条目');
+        });
     }
 
     function doActualDelete() {
-        confirmAction(`确定要删除选定的 ${selectedIds.size} 项吗？`, () => {
+        if (projectData.config.isLocked) {
+            showToast('全局锁定已开启，请先关闭后再删除');
+            return;
+        }
+        const checkedNodes = [];
+        const gatherChecked = (list) => {
+            for (let n of list) {
+                if (selectedIds.has(n.id)) checkedNodes.push(n);
+                else if (n.children) gatherChecked(n.children);
+            }
+        };
+        gatherChecked(projectData.data);
+
+        const hasLocked = (n) => {
+            if (n.isLocked) return true;
+            if (n.children) return n.children.some(c => hasLocked(c));
+            return false;
+        };
+        if (checkedNodes.some(n => hasLocked(n))) {
+            showToast('删除失败：勾选项中包含被锁定的文本或文件夹');
+            return;
+        }
+
+        const preview = checkedNodes.slice(0, 6).map((n, i) => {
+            const tag = n.type === 'folder' ? '[文件夹] ' : '';
+            return `${i + 1}. ${tag}${getNodeDisplayName(n)}`;
+        });
+        if (checkedNodes.length > 6) preview.push(`...等共 ${checkedNodes.length} 项`);
+
+        confirmAction(`确定要删除选定的 ${selectedIds.size} 项吗？\n\n${preview.join('\n')}`, () => {
             let count = 0;
-            let lockedFound = false;
-            
-            const checkLocked = (list, targetId) => {
-                const findAndCheck = (arr) => {
-                    for(let n of arr) {
-                        if (n.id === targetId) {
-                            if (n.isLocked) return true;
-                            if (n.children) { const cCheck = (cArr) => { for(let cn of cArr) { if(cn.isLocked) return true; if(cn.children && cCheck(cn.children)) return true; } return false; }; if(cCheck(n.children)) return true; }
-                            return false;
-                        }
-                        if (n.children && findAndCheck(n.children)) return true;
-                    }
-                    return false;
-                }
-                return findAndCheck(list);
-            };
-
-            for(let id of selectedIds) {
-                if (checkLocked(projectData.data, id)) { lockedFound = true; break; }
-            }
-
-            if (lockedFound) {
-                showToast("删除失败，选中内容中包含被锁定的文本或目录");
-                return;
-            }
-
             selectedIds.forEach(id => {
-                if(removeNodeById(projectData.data, id)) count++;
+                if (removeNodeById(projectData.data, id)) count++;
             });
-            selectedIds.clear(); checkHistory = [];
+            selectedIds.clear();
+			pruneGhostIds();
+            checkHistory = [];
             projectData.config.selectedIds = [];
-            
+            updateClearChecksBtn();
+
             if (currentNode && document.getElementById('editorContainer').style.visibility === 'visible') {
                 const stillExists = (list, id) => {
-                    for(let n of list) { if(n.id === id) return true; if(n.children && stillExists(n.children, id)) return true; } return false;
+                    for (let n of list) { if (n.id === id) return true; if (n.children && stillExists(n.children, id)) return true; } return false;
                 };
-                if(!stillExists(projectData.data, currentNode.id)) {
+                if (!stillExists(projectData.data, currentNode.id)) {
                     currentNode = null;
                     document.getElementById('editorContainer').style.visibility = 'hidden';
                     document.getElementById('emptyState').style.display = 'flex';
                     document.getElementById('pathDisplay').innerText = '请选择一个条目';
                 }
             }
-            saveData(); 
-            window.currentCheckboxMode = 'normal';
-            const btn = document.getElementById('deleteModeBtn');
-            if(btn) {
-                const label = btn.querySelector('.btn-text') || btn;
-                label.innerText = '删除文本';
-                btn.classList.remove('active-mode');
-            }
-            renderTree(); 
+            saveData();
+            renderTree();
             showToast(`成功删除 ${count} 项`);
         });
     }
-
     function openBatchModal() {
         document.getElementById('sysModalTabs').style.display = 'flex';
         document.getElementById('sysModalTitle').innerText = '批量管理';
@@ -2354,9 +2860,9 @@
             }
         } else if (mode === 'sync') {
             tSync.classList.add('primary');
-            msg.innerHTML = `GitHub Gist 云端数据同步：<div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px; margin-top:6px; line-height:1.5;"><a href="https://github.com/settings/tokens/new" target="_blank" style="color:var(--accent-color); text-decoration:none;">前往 GitHub 生成 Token (须勾选 gist 权限) →</a></div>`;
+            msg.style.display = 'none';
             syncPanel.style.display = 'flex'; 
-            modalCallback = null;
+            modalCallback = null;        
         } else if (mode === 'stats') {
             tStats.classList.add('primary');
             msg.style.display = 'none';
@@ -2908,7 +3414,215 @@
         }
     }
 
-    let copyAddonTab = 'prefix';
+    function formatAutoParagraphText(rawText) {
+        if (!rawText) return rawText;
+        const cfg = projectData.config.autoParagraph || { blankLine: false, protectQuotes: true, minLen: 15 };
+        const sep = cfg.blankLine ? '\n\n' : '\n';
+        const minLen = isNaN(parseInt(cfg.minLen)) ? 15 : parseInt(cfg.minLen);
+        const protectQuotes = cfg.protectQuotes !== false;
+
+        const text = rawText.replace(/\r\n/g, '\n');
+        const openToClose = { '“': '”', '「': '」', '『': '』' };
+        const endPuncts = new Set(['。', '？', '！']);
+        const closePuncts = new Set(['”', '’', '」', '』', '）', ')']);
+
+        let out = '';
+        let hasComma = false;
+        let segLen = 0;
+        let quoteStack = [];
+        let i = 0;
+
+        while (i < text.length) {
+            const ch = text[i];
+
+            if (ch === '\n') {
+                out += '\n';
+                hasComma = false;
+                segLen = 0;
+                quoteStack = [];
+                i++;
+                continue;
+            }
+
+            if (protectQuotes) {
+                if (openToClose[ch]) {
+                    quoteStack.push(openToClose[ch]);
+                } else if (quoteStack.length > 0 && ch === quoteStack[quoteStack.length - 1]) {
+                    quoteStack.pop();
+                }
+            }
+
+            if (ch === '，') hasComma = true;
+            if (!/\s/.test(ch)) segLen++;
+            out += ch;
+            i++;
+
+            if (endPuncts.has(ch)) {
+                while (i < text.length && (endPuncts.has(text[i]) || closePuncts.has(text[i]))) {
+                    const nextCh = text[i];
+                    if (protectQuotes && quoteStack.length > 0 && nextCh === quoteStack[quoteStack.length - 1]) {
+                        quoteStack.pop();
+                    }
+                    out += nextCh;
+                    segLen++;
+                    i++;
+                }
+
+                if ((!protectQuotes || quoteStack.length === 0) && hasComma && segLen >= minLen) {
+                    if (i < text.length) {
+                        if (text[i] === '\n') {
+                            if (cfg.blankLine && text[i + 1] !== '\n') {
+                                out += '\n\n';
+                                i++;
+                            } else {
+                                out += '\n';
+                                i++;
+                            }
+                            while (i < text.length && text[i] === '\n') {
+                                out += '\n';
+                                i++;
+                            }
+                        } else {
+                            out += sep;
+                        }
+                        hasComma = false;
+                        segLen = 0;
+                        quoteStack = [];
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    function doAutoParagraph(scope) {
+        if (scope === 'local') {
+            if (!currentNode) { showToast('请先选择一个条目'); return; }
+            if (isLockedNode(currentNode)) { showToast('该文本处于锁定状态，无法分段'); return; }
+
+            if (saveDebounceTimer) {
+                clearTimeout(saveDebounceTimer); saveDebounceTimer = null;
+                let valToSave = document.getElementById('editor-content').value;
+                if (currentNode.type === 'item') {
+                    const frV = projectData.config.displayOptions.fr || '{{user}}';
+                    const scV = projectData.config.displayOptions.sc || '{{char}}';
+                    if (frV) valToSave = valToSave.split(frV).join('<Q7Fr>');
+                    if (scV) valToSave = valToSave.split(scV).join('<Q7Sc>');
+                }
+                currentNode.text = valToSave;
+            }
+
+            const backupText = currentNode.text || '';
+            const formatted = formatAutoParagraphText(backupText);
+            if (formatted !== backupText) {
+                currentNode.text = formatted;
+                refreshEditorContent();
+                saveData();
+                replaceHistoryStack.push({ type: 'local', nodeId: currentNode.id, backupText: backupText });
+                updateInlineUndoBtnUI();
+                if (document.getElementById('sysModal').style.display === 'flex') {
+                    openAutoParagraphModal();
+                }
+                showToast('当前篇自动分段完成');
+            } else {
+                showToast('当前文本无需调整分段');
+            }
+        } else if (scope === 'global') {
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay'; overlay.style.zIndex = '9999';
+            overlay.innerHTML = `
+                <div class="modal-card">
+                    <h3 style="margin-top:0; font-size:17px;">全局自动分段确认</h3>
+                    <p style="font-size:13px; color:var(--text-secondary); line-height:1.6; white-space:pre-wrap;">确定要对全库所有未锁定的文本执行自动分段吗？\n（执行后可随时点“撤回”恢复）</p>
+                    <div style="margin-top:20px; display:flex; gap:10px; justify-content:flex-end;">
+                        <button class="btn" id="apCancelBtn">取消</button>
+                        <button class="btn primary" id="apOkBtn">确认分段</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            document.getElementById('apCancelBtn').onclick = () => document.body.removeChild(overlay);
+            document.getElementById('apOkBtn').onclick = () => {
+                document.body.removeChild(overlay);
+                const backupData = JSON.parse(JSON.stringify(projectData.data));
+                let count = 0;
+                const allItems = getAllItems(projectData.data);
+                allItems.forEach(item => {
+                    if (item.text && !isLockedNode(item)) {
+                        const formatted = formatAutoParagraphText(item.text);
+                        if (formatted !== item.text) {
+                            item.text = formatted;
+                            count++;
+                        }
+                    }
+                });
+                if (count > 0) {
+                    saveData();
+                    if (currentNode) refreshEditorContent();
+                    replaceHistoryStack.push({ type: 'global', backup: backupData });
+                    updateInlineUndoBtnUI();
+                    if (document.getElementById('sysModal').style.display === 'flex') {
+                        openAutoParagraphModal();
+                    }
+                    showToast(`全局自动分段完成，共整理 ${count} 篇`);
+                } else {
+                    showToast('全库文本均无需调整分段');
+                }
+            };
+        }
+    }
+
+    window.updateAutoParagraphCfg = function(key, val) {
+        if (!projectData.config.autoParagraph) projectData.config.autoParagraph = { blankLine: false, protectQuotes: true, minLen: 15 };
+        projectData.config.autoParagraph[key] = val;
+        saveData();
+    };
+
+    function openAutoParagraphModal() {
+        if (!projectData.config.autoParagraph) projectData.config.autoParagraph = { blankLine: false, protectQuotes: true, minLen: 15 };
+        const cfg = projectData.config.autoParagraph;
+
+        showModalClear("文本自动分段管理", "");
+        const panel = document.getElementById('sysModalDynamicPanel');
+        panel.style.display = 'flex';
+
+        panel.innerHTML = `
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-side); border-radius:var(--radius);">
+                    <span>段落之间多空一行</span>
+                    <input type="checkbox" class="switch-toggle" ${cfg.blankLine ? 'checked' : ''} onchange="updateAutoParagraphCfg('blankLine', this.checked)">
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-side); border-radius:var(--radius);">
+                    <span>引号内部不拆开</span>
+                    <input type="checkbox" class="switch-toggle" ${cfg.protectQuotes !== false ? 'checked' : ''} onchange="updateAutoParagraphCfg('protectQuotes', this.checked)">
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-side); border-radius:var(--radius);">
+                    <span>触发分段最少字数</span>
+                    <input type="number" min="0" value="${cfg.minLen ?? 15}" style="width:68px; text-align:center; padding:4px 6px;" onchange="updateAutoParagraphCfg('minLen', parseInt(this.value) || 0)">
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); line-height:1.5; padding:0 2px;">
+                    规则：同一段内出现“，”且字数达标，遇到中文“。！？”，连同末尾的“”」）”一起带走后再换行。
+                </div>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <button class="btn" style="flex:1;" onclick="doAutoParagraph('local')">分段当前篇</button>
+                    <button class="btn primary" style="flex:1;" onclick="doAutoParagraph('global')">全局批量分段</button>
+                </div>
+            </div>
+        `;
+
+        const revokeBtn = document.getElementById('sysModalRevokeBtn');
+        if (replaceHistoryStack.length > 0) {
+            revokeBtn.style.display = 'inline-flex';
+            revokeBtn.innerText = `撤回(${replaceHistoryStack.length})`;
+            revokeBtn.onclick = () => {
+                revertLastReplace();
+                openAutoParagraphModal();
+            };
+        } else {
+            revokeBtn.style.display = 'none';
+        }
+    }
+	let copyAddonTab = 'prefix';
     let currentAddonMode = 'global';
     
     function openCopyAddonModal() {
@@ -3086,6 +3800,8 @@
     function renderThemeSettingsUI(panel) {
         const customList = projectData.config.customThemePresets || [];
         const isBuiltinLocked = (selectedPresetType === 'builtin');
+        const curFavIcon = draftTheme.favIcon !== undefined ? draftTheme.favIcon : '♥';
+        const curFavColor = draftTheme.favColor || '#ec4899';
 
         const builtinHtml = THEME_PRESETS.map((p, idx) => {
             const isActive = selectedPresetType === 'builtin' && (projectData.config.activePresetIndex === idx || (!projectData.config.activePresetIndex && idx === 0));
@@ -3145,6 +3861,24 @@
                     <button type="button" class="btn primary" style="height:28px; min-width:56px; padding:0 10px; font-size:12px;" onclick="saveCurrentAsCustomPreset()">存为预设</button>
                 </div>
 
+                <div style="font-size:12px; font-weight:600; color:var(--text-secondary); margin:10px 0 4px;">收藏图标与颜色</div>
+                <div class="theme-row">
+                    <span>收藏图标</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button type="button" class="btn ${curFavIcon === '' ? 'primary' : ''}" style="width:26px; height:26px; min-width:26px; padding:0; font-size:12px;" onclick="setDraftFavIcon('')">实</button>
+                        <button type="button" class="btn ${curFavIcon === '♥' ? 'primary' : ''}" style="width:26px; height:26px; min-width:26px; padding:0; font-size:12px;" onclick="setDraftFavIcon('♥')">♥</button>
+                        <button type="button" class="btn ${curFavIcon === '★' ? 'primary' : ''}" style="width:26px; height:26px; min-width:26px; padding:0; font-size:12px;" onclick="setDraftFavIcon('★')">★</button>
+                        <input type="text" id="themeFavIconInput" value="${escapeHTML(curFavIcon)}" placeholder="空=实心" style="width:74px; padding:3px 6px; font-size:12px; text-align:center;" oninput="setDraftFavIcon(this.value, true)">
+                    </div>
+                </div>
+                <div class="theme-row">
+                    <span>收藏图标颜色</span>
+                    <div class="theme-color-ctrl">
+                        <input type="color" value="${escapeHTML(curFavColor)}" oninput="setDraftFavColor(this.value, true)">
+                        <input type="text" id="themeHex_favColor" value="${escapeHTML(curFavColor)}" onchange="setDraftFavColor(this.value, false)">
+                    </div>
+                </div>
+
                 <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 4px;">
                     <span style="font-size:12px; font-weight:600; color:var(--text-secondary);">颜色调节</span>
                     ${isBuiltinLocked ? '<span style="font-size:11px; color:var(--text-muted);">预设不可调色</span>' : ''}
@@ -3167,6 +3901,30 @@
             </div>
         `;
     }
+
+    window.setDraftFavIcon = function(val, fromInput) {
+        draftTheme.favIcon = String(val || '').trim();
+        if (!fromInput) {
+            renderThemeSettingsUI(document.getElementById('sysModalDynamicPanel'));
+        }
+        projectData.config.uiTheme = { ...projectData.config.uiTheme, favIcon: draftTheme.favIcon };
+        renderTree();
+    };
+
+    window.setDraftFavColor = function(val, fromPicker) {
+        let v = String(val || '').trim();
+        if (!v.startsWith('#')) v = '#' + v;
+        if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
+        draftTheme.favColor = v;
+        if (fromPicker) {
+            const hexEl = document.getElementById('themeHex_favColor');
+            if (hexEl) hexEl.value = v;
+        } else {
+            renderThemeSettingsUI(document.getElementById('sysModalDynamicPanel'));
+        }
+        projectData.config.uiTheme = { ...projectData.config.uiTheme, favColor: draftTheme.favColor };
+        renderTree();
+    };
 
     window.toggleAddPresetBox = function() {
         const box = document.getElementById('addPresetInlineBox');
@@ -3242,7 +4000,7 @@
     };
 
     window.updateDraftThemeColor = function(key, val, fromPicker) {
-        if (selectedPresetType === 'builtin') return; // 内置预设锁定调色
+        if (selectedPresetType === 'builtin') return;
         let v = String(val || '').trim();
         if (!v.startsWith('#')) v = '#' + v;
         if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
@@ -3934,6 +4692,7 @@
                 projectData.config.uiTheme = { ...defaultUiTheme, ...(projectData.config.uiTheme || {}) };
                 if (!Array.isArray(projectData.config.customThemePresets)) projectData.config.customThemePresets = [];
                 selectedIds = new Set(projectData.config.selectedIds || []);
+				pruneGhostIds();
                 
                 if(!projectData.config.shortcuts) projectData.config.shortcuts = JSON.parse(JSON.stringify(defaultData.config.shortcuts));
                 const hasU = projectData.config.shortcuts.some(s => s.display === 'U');
@@ -3949,6 +4708,7 @@
                 });
                 
                 if(!projectData.config.copyAddon) projectData.config.copyAddon = defaultData.config.copyAddon;
+				if(!projectData.config.autoParagraph) projectData.config.autoParagraph = { ...defaultData.config.autoParagraph };
                 if(projectData.config.copyAddon) {
                     projectData.config.copyAddon.prefixes.forEach(p => { if(p.path === undefined) p.path = ''; });
                     projectData.config.copyAddon.suffixes.forEach(s => { if(s.path === undefined) s.path = ''; });
@@ -3957,6 +4717,9 @@
                 if(projectData.config.quickNav === undefined) projectData.config.quickNav = false;
                 if(projectData.config.quickRandom === undefined) projectData.config.quickRandom = false;
                 if(projectData.config.quickNew === undefined) projectData.config.quickNew = false;
+				if(projectData.config.splitBtnEnabled === undefined) projectData.config.splitBtnEnabled = false;
+                if(projectData.config.wideQuickBtns === undefined) projectData.config.wideQuickBtns = false;
+				if(projectData.config.searchContent === undefined) projectData.config.searchContent = false;
                 if(projectData.config.quickNewMode === undefined) projectData.config.quickNewMode = 'after';
                 if(projectData.config.dragSortEnabled === undefined) projectData.config.dragSortEnabled = true;
                 if(projectData.config.randomMode === undefined) projectData.config.randomMode = 'none';
@@ -4133,7 +4896,105 @@
     quickNewBtn.addEventListener('mousedown', startDragNewBtn);
     document.addEventListener('mousemove', doDragNewBtn);
     document.addEventListener('mouseup', endDragNewBtn);
+	const splitBtn = document.getElementById('splitTextFloat');
+    let isDraggingSplitBtn = false, hasMovedSplitBtn = false;
+    let startX_splitBtn, startY_splitBtn, initLeft_splitBtn, initTop_splitBtn;
+
+    function startDragSplitBtn(e) {
+        isDraggingSplitBtn = true;
+        hasMovedSplitBtn = false;
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        startX_splitBtn = cx; startY_splitBtn = cy;
+        const rect = splitBtn.getBoundingClientRect();
+        splitBtn.style.left = rect.left + 'px';
+        splitBtn.style.top = rect.top + 'px';
+        splitBtn.style.right = 'auto';
+        splitBtn.style.bottom = 'auto';
+        initLeft_splitBtn = rect.left; initTop_splitBtn = rect.top;
+    }
+    function doDragSplitBtn(e) {
+        if (!isDraggingSplitBtn) return;
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        const dx = cx - startX_splitBtn, dy = cy - startY_splitBtn;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+            hasMovedSplitBtn = true;
+            if (e.cancelable) e.preventDefault();
+        }
+        let nx = Math.max(0, Math.min(initLeft_splitBtn + dx, window.innerWidth - splitBtn.offsetWidth));
+        let ny = Math.max(0, Math.min(initTop_splitBtn + dy, window.innerHeight - splitBtn.offsetHeight));
+        splitBtn.style.left = nx + 'px'; splitBtn.style.top = ny + 'px';
+    }
+    function endDragSplitBtn() {
+        if (!isDraggingSplitBtn) return;
+        isDraggingSplitBtn = false;
+        if (!hasMovedSplitBtn) {
+            const now = Date.now();
+            if (now - (splitBtn._lastClick || 0) < 300) return;
+            splitBtn._lastClick = now;
+            doSplitCurrentText();
+        }
+    }
+    splitBtn.addEventListener('touchstart', startDragSplitBtn, { passive: false });
+    document.addEventListener('touchmove', doDragSplitBtn, { passive: false });
+    document.addEventListener('touchend', endDragSplitBtn);
+    splitBtn.addEventListener('mousedown', startDragSplitBtn);
+    document.addEventListener('mousemove', doDragSplitBtn);
+    document.addEventListener('mouseup', endDragSplitBtn);
     
+	function autoCloseToolboxOnMobile() {
+        if (window.innerWidth <= 768 && projectData.config.autoCloseToolbox && document.getElementById('toolbox').classList.contains('show')) {
+            togglePanel('toolbox');
+        }
+    }
+
+    const frSection = document.getElementById('findReplaceSection');
+    if (frSection) {
+        const jumpToEditTab = () => {
+            const editBtn = document.querySelector(".settings-tab-btn[onclick*=\"'edit'\"]");
+            if (editBtn) switchSettingsTab('edit', editBtn);
+        };
+        frSection.addEventListener('click', jumpToEditTab);
+        frSection.addEventListener('focusin', jumpToEditTab);
+    }
+
+    const _origDoFind = doFind;
+    doFind = function() {
+        const beforeSel = document.getElementById('editor-content')?.selectionStart;
+        const beforeId = currentNode?.id;
+        _origDoFind();
+        const afterEl = document.getElementById('editor-content');
+        if (afterEl && (afterEl.selectionStart !== beforeSel || currentNode?.id !== beforeId)) {
+            autoCloseToolboxOnMobile();
+        }
+    };
+
+    const _origDoReplace = doReplace;
+    doReplace = function() {
+        _origDoReplace();
+        autoCloseToolboxOnMobile();
+    };
+
+    const _origDoRandom = doRandom;
+    doRandom = function(scope) {
+        const beforeId = currentNode?.id;
+        _origDoRandom(scope);
+        if (currentNode?.id !== beforeId) autoCloseToolboxOnMobile();
+    };
+
+    const _origToggleRoleSwap = toggleRoleSwap;
+    toggleRoleSwap = function() {
+        _origToggleRoleSwap();
+        autoCloseToolboxOnMobile();
+    };
+
+    const _origDoAutoParagraph = doAutoParagraph;
+    doAutoParagraph = function(scope) {
+        _origDoAutoParagraph(scope);
+        if (scope === 'local') autoCloseToolboxOnMobile();
+    };
+	
     if (window.self !== window.top) {
         const stModalFixStyle = document.createElement('style');
         stModalFixStyle.innerHTML = `
